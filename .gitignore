@@ -1,5 +1,7 @@
 token
 .obsidian
+.codex/
+.claude/
 
 .agents/
 skills-lock.json
