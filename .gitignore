@@ -49,3 +49,5 @@ app/assets/*.charset.txt
 .zcodeignore
 # 本地验证截图，不入库
 .*.png
+
+.artifacts/
