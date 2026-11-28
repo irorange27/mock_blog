@@ -1,6 +1,7 @@
 ---
 title: 对下一代通用 Agent Harness 的思考
 date: 2026-11-28 18:38:35
+updated: 2026-11-28 22:39:24
 path: /posts/thoughts-about-next-gen-general-agent-harness
 categories: '技术杂谈'
 tags:
@@ -25,6 +26,7 @@ draft: false
 有些模型或 Agent Harness 是这么做的：把这些复杂的配置都放在自己的设置里面，交给用户去设置。但是有一些非常细节的东西就不太好设置了，比如：
 
 ::note{title="难以交给用户配置的压缩细节"}
+
 1. Agent Harness 到底是在上下文窗口的多少进行压缩？
 2. 压缩的方式是怎么样的？
 3. 压缩的提示词是什么样的？
