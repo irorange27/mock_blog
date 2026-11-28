@@ -30,19 +30,21 @@ useSeoMeta({
             </h2>
           </NuxtLink>
 
-          <div class="flex items-center text-[var(--txt-50)] text-sm">
-            <span>{{ formatDate(post.date) }}</span>
-            <span class="mx-2" aria-hidden="true">·</span>
-            <ul class="flex gap-2">
-              <li v-for="tag in post.tags" :key="tag">
-                <NuxtLink
-                  :to="`/tags/${tag}`"
-                  class="chip px-2 py-1 rounded-full"
-                >
-                  {{ tag }}
-                </NuxtLink>
-              </li>
-            </ul>
+          <div class="flex flex-wrap items-center gap-y-1 text-[var(--txt-50)] text-sm">
+            <PostTimestamps :date="post.date" :updated="post.updated" />
+            <template v-if="post.tags?.length">
+              <span class="mx-2" aria-hidden="true">·</span>
+              <ul class="flex flex-wrap gap-2">
+                <li v-for="tag in post.tags" :key="tag">
+                  <NuxtLink
+                    :to="`/tags/${tag}`"
+                    class="chip px-2 py-1 rounded-full"
+                  >
+                    {{ tag }}
+                  </NuxtLink>
+                </li>
+              </ul>
+            </template>
           </div>
 
           <p class="text-[var(--txt-50)] text-sm leading-relaxed line-clamp-2 mt-2">

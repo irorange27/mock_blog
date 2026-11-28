@@ -10,6 +10,7 @@ export default defineContentConfig({
       source: 'posts/**/*.md',
       schema: z.object({
         date: z.string(),
+        updated: z.string().nullish(),
         categories: z.string().default('默认'),
         tags: z.array(z.string()).nullish(),
         draft: z.boolean().default(false),

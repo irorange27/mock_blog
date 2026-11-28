@@ -93,6 +93,13 @@ if (fixMode) {
 for (const key of ['title', 'date', 'categories', 'description']) {
   if (!fm[key]) problems.push(`front matter 缺 ${key}`)
 }
+if (fm.updated) {
+  const cleanUpdated = fm.updated.replace(/^['"]|['"]$/g, '')
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(cleanUpdated) ? cleanUpdated.replace(' ', 'T') : cleanUpdated
+  if (cleanUpdated && Number.isNaN(Date.parse(normalized))) {
+    problems.push(`front matter updated 格式无法解析: ${fm.updated}（应为 YYYY-MM-DD HH:mm:ss）`)
+  }
+}
 if (fm.path) {
   const cleanPath = fm.path.replace(/^['"]|['"]$/g, '')
   if (!cleanPath.startsWith('/posts/') || cleanPath === '/posts/' || cleanPath.includes('/content/posts/') || /\.(md|mdx)$/i.test(cleanPath)) {

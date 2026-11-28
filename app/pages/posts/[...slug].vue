@@ -29,6 +29,7 @@ useSeoMeta({
   ogDescription: () => data.value?.description || data.value?.title || '',
   ogType: 'article',
   articlePublishedTime: () => data.value?.date,
+  articleModifiedTime: () => data.value?.updated || data.value?.date,
   articleTag: () => data.value?.tags || [],
 })
 </script>
@@ -37,8 +38,8 @@ useSeoMeta({
   <article class="card-base p-4 sm:p-8 max-w-full">
     <header class="mb-6 sm:mb-8 pb-6 sm:pb-8 border-b border-[var(--line-color)]">
       <h1 class="text-2xl text-[var(--txt-90)] font-bold mb-4">{{ data?.title }}</h1>
-      <div class="flex items-center text-[var(--txt-50)] text-sm">
-        <span>{{ formatDate(data?.date) }}</span>
+      <div class="flex flex-wrap items-center gap-y-1.5 text-[var(--txt-50)] text-sm">
+        <PostTimestamps :date="data?.date" :updated="data?.updated" />
         <span class="mx-2" aria-hidden="true">·</span>
         <NuxtLink
           :to="`/categories/${data?.categories || '默认'}`"

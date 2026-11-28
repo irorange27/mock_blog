@@ -21,6 +21,8 @@ pnpm new-post my-thoughts "最近的碎碎念"
 ---
 title: 最近的碎碎念
 date: 2026-06-03 08:00:00
+updated: 2026-06-03 08:00:00
+path: /posts/my-thoughts
 categories: ''
 tags:
 description: ''
@@ -51,7 +53,8 @@ draft: true
 | 字段 | 说明 | 示例 |
 | ------ | ------ | ------ |
 | `title` | 文章标题（页面标题 & 列表显示） | `渴求动力` |
-| `date` | 发布时间 | `2025-03-05 00:44:57` |
+| `date` | 创建时间 | `2025-03-05 00:44:57` |
+| `updated` | 更新时间（可选，缺省回退到 `date`；全站列表按更新时间倒序排；`git commit` 改动文章正文时由 `pre-commit` 自动刷新，`SKIP_UPDATED=1` 可跳过） | `2026-11-28 22:00:00` |
 | `categories` | 分类（未填则归为"默认"） | `色伏集` |
 | `tags` | 标签列表 | `[随笔]` |
 | `description` | 摘要 / SEO 描述 / 列表卡片副标题 | `有意识的生活...` |

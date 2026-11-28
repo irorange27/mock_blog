@@ -58,17 +58,29 @@ export default defineEventHandler(async (event) => {
   })
 
   const docs = await queryCollection(event, 'posts')
-    .select('path', 'title', 'date', 'description', 'draft', 'body')
-    .order('date', 'DESC')
+    .select('path', 'title', 'date', 'updated', 'description', 'draft', 'body')
+    .order('updated', 'DESC')
     .all()
 
-  const blogPosts = docs.filter(doc => !doc.draft)
+  const parseTimestamp = (value?: string | null) => {
+    if (!value) return 0
+    const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(value) ? value.replace(' ', 'T') : value
+    return new Date(normalized).getTime() || 0
+  }
+
+  const blogPosts = docs
+    .filter(doc => !doc.draft)
+    .sort((a, b) => {
+      const diff = parseTimestamp(b.updated || b.date) - parseTimestamp(a.updated || a.date)
+      return diff !== 0 ? diff : parseTimestamp(b.date) - parseTimestamp(a.date)
+    })
 
   for (const doc of blogPosts) {
+    const effectiveDate = doc.updated || doc.date
     feed.item({
       title: doc.title ?? '-',
       url: `${BASE_URL}${doc.path}`,
-      date: doc.date,
+      date: effectiveDate,
       description: doc.description,
       custom_elements: [
         { 'content:encoded': { _cdata: bodyToHtml(doc.body) } }

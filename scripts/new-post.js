@@ -52,9 +52,11 @@ if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true })
 }
 
+const now = getDate()
 const content = `---
 title: ${title}
-date: ${getDate()}
+date: ${now}
+updated: ${now}
 path: ${routePath}
 categories: ''
 tags:

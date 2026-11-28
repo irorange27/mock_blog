@@ -49,6 +49,11 @@ export default defineNuxtConfig({
     // 按解码后的 stem 保留原文路径（空白归一成连字符），同时不影响已有英文文章的小写 slug。
     'content:file:afterParse'(ctx) {
       if (ctx.collection.name !== 'posts') return
+      // 未声明 updated 时回退到创建时间，保证 SQLite 按 updated 倒序查询时旧文不会因 NULL 沉底
+      const rawUpdated = typeof ctx.content.updated === 'string' ? ctx.content.updated.trim() : ''
+      if (!rawUpdated && typeof ctx.content.date === 'string') {
+        ctx.content.updated = ctx.content.date
+      }
       const stem = typeof ctx.content.stem === 'string' ? ctx.content.stem : ''
       if (!/[^\x00-\x7F]/.test(stem)) return
       const raw = typeof ctx.file.body === 'string' ? ctx.file.body : ''

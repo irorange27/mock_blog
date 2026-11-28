@@ -1,8 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { 
+  comparePostsByUpdated,
   formatDate, 
   formatDay, 
+  getPostSortDate,
   groupPostsByYearAndMonth,
+  isPostUpdated,
   normalizeSlug,
 } from '~/utils/blog'
 
@@ -67,6 +70,50 @@ describe('博客工具函数', () => {
       // 月内按日期倒序：2024-01-20 的文章排在 2024-01-15 之前
       expect(result[0].months[1].posts[0].path).toBe('/posts/test-2')
       expect(result[0].months[1].posts[1].path).toBe('/posts/test-1')
+    })
+
+    it('should group and sort by updated date when present', () => {
+      const postsWithUpdated = [
+        ...mockPosts,
+        {
+          path: '/posts/old-but-updated',
+          title: 'Old But Updated',
+          date: '2023-05-01 10:00:00',
+          updated: '2024-03-01 12:00:00',
+          categories: '技术',
+          tags: [],
+          description: 'updated post',
+        },
+      ]
+      const result = groupPostsByYearAndMonth(postsWithUpdated)
+
+      expect(result).toHaveLength(1)
+      expect(result[0].year).toBe('2024')
+      expect(result[0].months.map(m => m.month)).toEqual(['3', '2', '1'])
+      expect(result[0].months[0].posts[0].path).toBe('/posts/old-but-updated')
+    })
+  })
+
+  describe('updated time helpers', () => {
+    it('getPostSortDate falls back to date when updated is missing', () => {
+      expect(getPostSortDate({ date: '2024-01-01 00:00:00' })).toBe('2024-01-01 00:00:00')
+      expect(getPostSortDate({ date: '2024-01-01 00:00:00', updated: '2024-02-01 00:00:00' })).toBe('2024-02-01 00:00:00')
+    })
+
+    it('comparePostsByUpdated sorts descending by updated then date', () => {
+      const items = [
+        { id: 'a', date: '2024-01-10 08:00:00' },
+        { id: 'b', date: '2024-01-01 08:00:00', updated: '2024-02-01 08:00:00' },
+        { id: 'c', date: '2024-01-15 08:00:00', updated: '2024-01-15 08:00:00' },
+      ]
+      expect(items.sort(comparePostsByUpdated).map(i => i.id)).toEqual(['b', 'c', 'a'])
+    })
+
+    it('isPostUpdated only returns true when updated is on a different day', () => {
+      expect(isPostUpdated({ date: '2024-01-10 08:00:00' })).toBe(false)
+      expect(isPostUpdated({ date: '2024-01-10 08:00:00', updated: '2024-01-10 08:00:00' })).toBe(false)
+      expect(isPostUpdated({ date: '2024-01-10 08:00:00', updated: '2024-01-10 22:00:00' })).toBe(false)
+      expect(isPostUpdated({ date: '2024-01-10 08:00:00', updated: '2024-01-11 08:00:00' })).toBe(true)
     })
   })
 })

@@ -1,5 +1,5 @@
 import type { CategoryCount, TagCount } from '~/types/post'
-import { normalizePost } from '~/utils/blog'
+import { comparePostsByUpdated, normalizePost } from '~/utils/blog'
 
 export function useBlogData() {
   // 只取列表/侧栏需要的元信息字段：带上 body 会让全站每页 payload 膨胀数百 KB
@@ -7,14 +7,14 @@ export function useBlogData() {
   // 只在前端过滤的话，草稿的标题与 description 仍会出现在公开的 /posts/_payload.json 里
   const { data, status, error, refresh } = useAsyncData('blog-posts', () => {
     const query = queryCollection('posts')
-      .select('path', 'title', 'description', 'date', 'categories', 'tags', 'draft')
+      .select('path', 'title', 'description', 'date', 'updated', 'categories', 'tags', 'draft')
     return (import.meta.env.DEV ? query : query.where('draft', '=', false))
-      .order('date', 'DESC')
+      .order('updated', 'DESC')
       .all()
   })
 
   const allPosts = computed(() =>
-    (data.value || []).map(normalizePost)
+    (data.value || []).map(normalizePost).sort(comparePostsByUpdated)
   )
 
   const posts = computed(() =>

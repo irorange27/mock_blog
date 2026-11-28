@@ -2,6 +2,7 @@ export interface Post {
   path: string
   title: string
   date: string
+  updated?: string
   draft?: boolean
   categories?: string
   tags?: string[]

@@ -30,8 +30,8 @@ useSeoMeta({
             </h2>
           </NuxtLink>
 
-          <div class="flex items-center text-[var(--txt-50)] text-sm">
-            <span>{{ formatDate(post.date) }}</span>
+          <div class="flex flex-wrap items-center gap-y-1 text-[var(--txt-50)] text-sm">
+            <PostTimestamps :date="post.date" :updated="post.updated" />
             <span class="mx-2" aria-hidden="true">·</span>
             <span>{{ post.categories || '默认' }}</span>
             <span class="mx-2" aria-hidden="true">·</span>

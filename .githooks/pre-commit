@@ -1,3 +1,6 @@
 #!/bin/sh
+set -e
 # 提交前检查暂存的大文件，防止仓库被大二进制悄悄撑爆（见 scripts/check-media-size.mjs）
 node scripts/check-media-size.mjs
+# 暂存区文章正文有改动时自动刷新 frontmatter 的 updated 时间（SKIP_UPDATED=1 可跳过）
+node scripts/update-post-timestamps.mjs

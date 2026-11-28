@@ -52,19 +52,21 @@ const prefersReducedMotion = () =>
               </h2>
             </NuxtLink>
 
-            <div class="flex flex-wrap items-center text-[var(--txt-30)] text-sm mb-3">
-              <span>{{ formatDate(post.date) }}</span>
-              <span class="mx-1.5" aria-hidden="true">·</span>
-              <ul class="flex flex-wrap gap-1.5">
-                <li v-for="tag in post.tags" :key="tag">
-                  <NuxtLink
-                    :to="`/tags/${tag}`"
-                    class="chip px-2.5 py-0.5 text-xs rounded-full"
-                  >
-                    {{ tag }}
-                  </NuxtLink>
-                </li>
-              </ul>
+            <div class="flex flex-wrap items-center gap-y-1 text-[var(--txt-30)] text-sm mb-3">
+              <PostTimestamps :date="post.date" :updated="post.updated" />
+              <template v-if="post.tags?.length">
+                <span class="mx-2" aria-hidden="true">·</span>
+                <ul class="flex flex-wrap gap-1.5">
+                  <li v-for="tag in post.tags" :key="tag">
+                    <NuxtLink
+                      :to="`/tags/${tag}`"
+                      class="chip px-2.5 py-0.5 text-xs rounded-full"
+                    >
+                      {{ tag }}
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </template>
             </div>
 
             <p class="text-[var(--txt-50)] text-sm leading-relaxed line-clamp-2">
