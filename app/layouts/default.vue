@@ -77,6 +77,8 @@ const hasSidebar = computed(() => route.path === '/')
     <ClientOnly>
       <CodeCopy />
       <CodeRunner />
+      <CodeFold />
+      <SiteSearch />
       <ImageLightbox />
       <BackToTop />
     </ClientOnly>

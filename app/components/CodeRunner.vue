@@ -168,8 +168,8 @@ pre[data-runnable] .code-copy-btn {
   background-color: var(--pre-bg);
   color: var(--pre-fg);
   font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  font-size: 0.85rem;
-  line-height: 1.7;
+  font-size: 0.78rem;
+  line-height: 1.6;
   max-height: 320px;
   overflow-y: auto;
   white-space: pre-wrap;

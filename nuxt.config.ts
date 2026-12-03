@@ -109,8 +109,9 @@ export default defineNuxtConfig({
       viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        // 正文字体提前加载，减少 font-display: swap 的回退闪烁窗口
-        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/LXGWWenKai-Regular.woff2', crossorigin: '' },
+        { rel: 'preconnect', href: 'https://fonts.loli.net' },
+        { rel: 'preconnect', href: 'https://gstatic.loli.net', crossorigin: '' },
+        { rel: 'stylesheet', href: 'https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap' },
       ],
       htmlAttrs: {
         lang: 'zh-CN',

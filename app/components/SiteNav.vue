@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
+const { open: openSearch } = useSiteSearch()
 
 // 首页内容铺满视口（见 default.vue），导航随之去掉 max-w；其余页面保持 container
 const isFullWidth = computed(() => route.path === '/')
@@ -90,11 +91,29 @@ watch(() => route.path, () => {
           >
             {{ item.name }}
           </NuxtLink>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--line-color)] text-xs text-[var(--txt-30)] hover:text-[var(--txt-90)] hover:border-[var(--line-strong)] transition-colors"
+            aria-label="搜索文章"
+            title="搜索文章 (⌘K)"
+            @click="openSearch"
+          >
+            <Icon name="mdi:magnify" class="w-3.5 h-3.5" aria-hidden="true" />
+            <kbd class="font-sans text-[11px]">⌘K</kbd>
+          </button>
           <ColorModeSwitch />
         </div>
 
         <!-- Mobile controls -->
         <div class="md:hidden flex items-center space-x-2">
+          <button
+            type="button"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-full text-[var(--txt-30)] hover:text-[var(--txt-90)] hover:bg-[var(--panel-bg-hover)] transition-all"
+            aria-label="搜索文章"
+            @click="openSearch"
+          >
+            <Icon name="mdi:magnify" class="w-4 h-4" aria-hidden="true" />
+          </button>
           <ColorModeSwitch />
           <button
             ref="menuButtonRef"

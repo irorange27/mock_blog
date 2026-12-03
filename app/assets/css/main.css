@@ -1,14 +1,3 @@
-/* 字体源用 public/fonts 的稳定 URL（与 nuxt.config 的 preload 同路径，
-   预加载才能命中；Vite 不解析 CSS url() 里的 ~/ 别名，别改回 ~/assets） */
-@font-face {
-    font-family: 'LXGWWenKai';
-    src: url('/fonts/LXGWWenKai-Regular.woff2') format('woff2');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-    unicode-range: U+4E00-9FFF, U+3400-4DBF, U+3000-303F, U+FF00-FFEF, U+2F800-2FA1F;
-}
-
 /* 音乐字形（SMuFL）：仅子集了谱号/拍号数字/符头等约 20 个字形，
    供 ::poly-score 五线谱模式使用；协议见 /fonts/Bravura-OFL.txt */
 @font-face {
@@ -17,8 +6,7 @@
     font-display: swap;
 }
 
-/* 行内代码用 Light 字重：系统等宽字体（SF Mono/Consolas）笔画偏重，
-   和正文的文楷细体放在一起显得突兀 */
+/* 行内代码用 Light 字重：避免系统等宽字体笔画偏重显得突兀 */
 @font-face {
     font-family: 'JetBrainsMonoLight';
     src: url('/fonts/JetBrainsMono-Light.woff2') format('woff2');
@@ -28,12 +16,38 @@
     unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2210-221F, U+2500-257F;
 }
 
-/* 拉丁正文：EB Garamond 可变字体（wght 400-700 一个文件），
-   人文衬线的书法感和楷体协调；中文继续走 LXGWWenKai 的 unicode-range */
+/* 拉丁正文：Crimson Text（400 / 400 italic / 600 / 700），仅覆盖拉丁字符，中文走系统黑体 */
 @font-face {
-    font-family: 'EBGaramond';
-    src: url('/fonts/EBGaramond-latin.woff2') format('woff2');
-    font-weight: 400 700;
+    font-family: 'CrimsonText';
+    src: url('/fonts/CrimsonText-latin-400-normal.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2190-21FF, U+2210-221F;
+}
+
+@font-face {
+    font-family: 'CrimsonText';
+    src: url('/fonts/CrimsonText-latin-400-italic.woff2') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2190-21FF, U+2210-221F;
+}
+
+@font-face {
+    font-family: 'CrimsonText';
+    src: url('/fonts/CrimsonText-latin-600-normal.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2190-21FF, U+2210-221F;
+}
+
+@font-face {
+    font-family: 'CrimsonText';
+    src: url('/fonts/CrimsonText-latin-700-normal.woff2') format('woff2');
+    font-weight: 700;
     font-style: normal;
     font-display: swap;
     unicode-range: U+0000-00FF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2190-21FF, U+2210-221F;
@@ -48,6 +62,7 @@
    ══════════════════════════════════════════ */
 
 :root {
+    --font-sans: 'CrimsonText', 'Noto Serif SC', 'Songti SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', serif;
     --hue: 255;
 
     /* 亮色文字/主色压到 WCAG AA（4.5:1）：primary 约 0.48L、txt-30 约 0.55L，见 DESIGN 对比度备注 */
@@ -88,6 +103,9 @@
     --pre-fg: oklch(0.30 0.015 var(--hue));
 
     --selection-bg: oklch(0.90 0.05 var(--hue));
+
+    --scrollbar-thumb: oklch(0.76 0.035 var(--hue) / 0.55);
+    --scrollbar-thumb-hover: oklch(0.58 0.08 var(--hue) / 0.78);
 
     /* admonition 语义色：相对 --hue 的角度偏移（tip/note/important/warning/caution
        分别 -83/-3/+62/+177/+127，按初始主题 hue=258 反推），换主题色时整体旋转 */
@@ -135,6 +153,9 @@ html.dark-mode {
 
     --selection-bg: oklch(0.40 0.08 var(--hue));
 
+    --scrollbar-thumb: oklch(0.42 0.045 var(--hue) / 0.65);
+    --scrollbar-thumb-hover: oklch(0.62 0.09 var(--hue) / 0.85);
+
     --adm-tip: oklch(0.72 0.11 calc(var(--hue) - 83));
     --adm-note: oklch(0.72 0.12 calc(var(--hue) - 3));
     --adm-important: oklch(0.72 0.15 calc(var(--hue) + 62));
@@ -145,7 +166,7 @@ html.dark-mode {
 /* overflow-x 只放在 html 上：body 上的 overflow-x:hidden 会让 body
    成为 sticky 后代的滚动容器，导致 position:sticky 全站失效 */
 html {
-    font-family: 'EBGaramond', 'LXGWWenKai', sans-serif;
+    font-family: var(--font-sans);
     /* 用 clip 而非 hidden：两者都能裁横向溢出，但 hidden 会把根元素变成
        滚动容器，WebKit 在这种状态下不把根背景传播给画布，iOS 橡皮筋区
        就露出 Safari 自己的底色（系统深色时是纯黑）。clip 不建滚动容器，
@@ -161,7 +182,7 @@ html {
 }
 
 body {
-    font-family: 'EBGaramond', 'LXGWWenKai', sans-serif;
+    font-family: var(--font-sans);
     /* 见上：iOS 橡皮筋区的兜底画布，与 html 同色 */
     background-color: var(--page-bg);
 }
@@ -173,6 +194,36 @@ html.dark-mode {
 /* 锚点跳转：平滑滚动，且标题不被 sticky 导航遮住 */
 html {
     scroll-behavior: smooth;
+}
+
+/* ── 全局滚动条：跟随 --hue 与明暗模式，WebKit 走 6px 胶囊，Firefox 走标准 thin ── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
 }
 
 /* 用户偏好减少动效：关平滑滚动与无限旋转 loader（WCAG 2.3.3） */
@@ -369,7 +420,7 @@ html:not(.dark-mode) .code-btn:hover {
 
 /* ── Font stack ── */
 .prose {
-  font-family: 'EBGaramond', 'LXGWWenKai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ── Paragraphs ── */
@@ -479,12 +530,18 @@ html:not(.dark-mode) .code-btn:hover {
 /* ── Code blocks ── */
 .prose pre {
   border-radius: 0.375rem;
-  padding: 1rem;
+  padding: 0.875rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
   overflow-x: auto;
   max-width: 100%;
   white-space: pre-wrap;
   word-break: break-all;
   background-color: var(--pre-bg);
+}
+
+.prose pre code {
+  font-size: inherit;
 }
 
 /* mdc/shiki 生成的暗色规则挂在 html.dark 上，而本站 color-mode 的类名是
