@@ -12,8 +12,11 @@ mockNuxtImport('useBlogData', () => () => ({
 
 describe('AuthorProfile 组件', () => {
   it('展示博主信息与分类胶囊及文章数量', async () => {
-    const wrapper = await mountSuspended(AuthorProfile)
+    const wrapper = await mountSuspended(AuthorProfile, {
+      props: { avatar: '/avatar.jpg', name: 'Niina', github: 'irorange27' },
+    })
     expect(wrapper.find('.author-profile').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Niina')
     const links = wrapper.findAll('ul[aria-label="文章分类"] a')
     expect(links).toHaveLength(2)
     expect(links[0].text()).toContain('技术')
