@@ -75,7 +75,7 @@ alphaTex 是 alphaTab 的纯文本记谱格式，适合在博客里放短乐句�
 
 多轨用 `\track` 分隔。Jonny Greenwood 的吉他走高把位分解，Colin Greenwood 的贝斯走根音。和弦走向 Em7 - F#m7 - A - A7 - A6 - Gmaj7。25 钢弦吉他，33 指弹贝斯（贝斯只有四弦）。
 
-::gp-score{tracks="all"}
+::gp-score{tracks="multiTrack"}
 
 ```
 \title "Weird Fishes/Arpeggi"

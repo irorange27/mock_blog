@@ -4,3 +4,5 @@ set -e
 node scripts/check-media-size.mjs
 # 暂存区文章正文有改动时自动刷新 frontmatter 的 updated 时间（SKIP_UPDATED=1 可跳过）
 node scripts/update-post-timestamps.mjs
+# 检查暂存区内容 MDC / 公式 / 组件命名 / 配置不变量
+node scripts/check-repo.mjs --staged

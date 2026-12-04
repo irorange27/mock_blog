@@ -53,6 +53,9 @@ jobs:
       - name: install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: check repo invariants
+        run: pnpm check:repo
+
       - name: typecheck worker
         run: pnpm typecheck:worker
 
@@ -78,6 +81,10 @@ jobs:
           test -d .output/public/_nuxt || { echo "::error::_nuxt 资源目录缺失"; exit 1; }
           if [ -d .output/public/api ]; then
             echo "::error::静态产物里出现了 /api，它应该由 Worker 处理而不是被预渲染"
+            exit 1
+          fi
+          if [ -d .output/public/drafts ]; then
+            echo "::error::静态产物里出现了 /drafts，草稿预览页不应被预渲染"
             exit 1
           fi
           echo "静态产物检查通过：$(find .output/public -name '*.html' | wc -l) 个页面"

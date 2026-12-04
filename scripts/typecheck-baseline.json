@@ -15,43 +15,8 @@
     "code": "TS2532"
   },
   {
-    "file": "app/plugins/theme-color.ts",
-    "line": 11,
-    "code": "TS2345"
-  },
-  {
-    "file": "app/plugins/theme-color.ts",
-    "line": 20,
-    "code": "TS2532"
-  },
-  {
-    "file": "app/plugins/theme-color.ts",
-    "line": 21,
-    "code": "TS2532"
-  },
-  {
-    "file": "app/plugins/theme-color.ts",
-    "line": 22,
-    "code": "TS2532"
-  },
-  {
-    "file": "app/utils/blog.ts",
-    "line": 110,
-    "code": "TS2769"
-  },
-  {
-    "file": "app/utils/blog.ts",
-    "line": 114,
-    "code": "TS2532"
-  },
-  {
     "file": "server/routes/rss.xml.ts",
     "line": 2,
     "code": "TS7016"
-  },
-  {
-    "file": "server/routes/sitemap.xml.ts",
-    "line": 8,
-    "code": "TS2345"
   }
 ]

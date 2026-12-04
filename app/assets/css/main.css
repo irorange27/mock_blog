@@ -266,7 +266,7 @@ html {
 /* ── iPhone 安全区（配合 nuxt.config 的 viewport-fit=cover）──
    页面画进刘海和 Home 指示条之后，贴边元素要让出被遮挡的高度。
    只影响带刘海/指示条的设备，其余环境 env() 返回 0，无副作用。 */
-.site-nav {
+.site-nav-bar {
     padding-top: env(safe-area-inset-top);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
