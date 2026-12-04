@@ -47,17 +47,19 @@ useSeoMeta({
         >
           {{ data?.categories || '默认' }}
         </NuxtLink>
-        <span class="mx-2" aria-hidden="true">·</span>
-        <ul class="flex flex-wrap gap-2">
-          <li v-for="tag in data?.tags" :key="tag">
-            <NuxtLink
-              :to="`/tags/${tag}`"
-              class="chip px-2.5 py-0.5 text-xs rounded-full"
-            >
-              {{ tag }}
-            </NuxtLink>
-          </li>
-        </ul>
+        <template v-if="data?.tags?.length">
+          <span class="mx-2" aria-hidden="true">·</span>
+          <ul class="flex flex-wrap gap-2">
+            <li v-for="tag in data.tags" :key="tag">
+              <NuxtLink
+                :to="`/tags/${tag}`"
+                class="chip px-2.5 py-0.5 text-xs rounded-full"
+              >
+                {{ tag }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </template>
       </div>
     </header>
 

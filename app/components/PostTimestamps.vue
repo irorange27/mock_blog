@@ -2,6 +2,7 @@
 const props = defineProps<{
   date?: string | null
   updated?: string | null
+  compact?: boolean
 }>()
 
 const effectiveUpdated = computed(() => props.updated || props.date || '')
@@ -11,23 +12,25 @@ const hasDistinctUpdate = computed(() =>
 </script>
 
 <template>
-  <span v-if="date" class="post-timestamps inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+  <span v-if="date" class="post-timestamps inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
     <time
       :datetime="date"
       :title="`创建于 ${date}`"
-      class="inline-flex items-center gap-1"
+      class="whitespace-nowrap"
     >
-      <Icon name="mdi:calendar-outline" class="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-      <span>创建于 {{ formatDate(date) }}</span>
+      <template v-if="compact">{{ formatDate(date) }}</template>
+      <template v-else>创建于 {{ formatDate(date) }}</template>
     </time>
-    <time
-      :datetime="effectiveUpdated"
-      :title="`更新于 ${effectiveUpdated}`"
-      class="inline-flex items-center gap-1"
-      :class="hasDistinctUpdate ? 'text-[var(--txt-75)]' : 'opacity-80'"
-    >
-      <Icon name="mdi:update" class="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-      <span>更新于 {{ formatDate(effectiveUpdated) }}</span>
-    </time>
+    <template v-if="!compact || hasDistinctUpdate">
+      <span aria-hidden="true" class="opacity-60">·</span>
+      <time
+        :datetime="effectiveUpdated"
+        :title="`更新于 ${effectiveUpdated}`"
+        class="whitespace-nowrap"
+        :class="hasDistinctUpdate ? 'text-[var(--txt-75)]' : ''"
+      >
+        更新于 {{ formatDate(effectiveUpdated) }}
+      </time>
+    </template>
   </span>
 </template>

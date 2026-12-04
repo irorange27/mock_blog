@@ -13,7 +13,7 @@ const headingId = useId()
 
     <!-- 桌面端 5 条；移动端用 CSS 隐藏第 4 条起（数据同源，断点切换无需重新请求） -->
     <div class="[&>ol>li:nth-child(n+4)]:hidden lg:[&>ol>li:nth-child(n+4)]:block">
-      <MomentsTimeline :limit="5" />
+      <MomentsTimeline :limit="5" collapse-long />
     </div>
 
     <NuxtLink

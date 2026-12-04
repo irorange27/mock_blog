@@ -329,6 +329,8 @@ html {
 }
 
 .chip {
+    display: inline-flex;
+    align-items: center;
     background-color: var(--chip-bg);
     color: var(--primary);
     transition: background-color 0.15s ease;

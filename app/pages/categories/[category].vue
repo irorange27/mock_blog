@@ -31,7 +31,7 @@ useSeoMeta({
           </NuxtLink>
 
           <div class="flex flex-wrap items-center gap-y-1 text-[var(--txt-50)] text-sm">
-            <PostTimestamps :date="post.date" :updated="post.updated" />
+            <PostTimestamps :date="post.date" :updated="post.updated" compact />
             <template v-if="post.tags?.length">
               <span class="mx-2" aria-hidden="true">·</span>
               <ul class="flex flex-wrap gap-2">

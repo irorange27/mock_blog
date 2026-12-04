@@ -31,7 +31,7 @@ const { categories, tags } = useBlogData()
         <li v-for="tag in tags" :key="tag.name">
           <NuxtLink
             :to="`/tags/${tag.name}`"
-            class="px-4 py-2 bg-[var(--panel-bg)] rounded-full hover:bg-[var(--panel-bg-hover)] transition"
+            class="inline-flex items-baseline px-4 py-2 bg-[var(--panel-bg)] rounded-full hover:bg-[var(--panel-bg-hover)] transition-colors"
           >
             <span class="text-[var(--txt-90)]">{{ tag.name }}</span>
             <span class="text-[var(--txt-50)] text-sm ml-1">({{ tag.count }})</span>

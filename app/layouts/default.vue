@@ -62,15 +62,27 @@ const hasSidebar = computed(() => route.path === '/')
       </div>
     </main>
 
-    <footer class="py-8 mt-4">
-      <div :class="hasSidebar
-        ? 'mx-auto w-full max-w-[112.5rem] px-3 sm:px-6 text-center text-[var(--txt-30)] text-sm space-y-1'
-        : 'container mx-auto max-w-7xl px-4 text-center text-[var(--txt-30)] text-sm space-y-1'">
-        <p>&copy; 2024 - {{ currentYear }} Niina's Blog</p>
+    <!-- 移动端滚到底时底部预留给悬浮返回顶部按钮的空间，避免挡住页脚交互 -->
+    <footer class="pt-6 pb-20 md:py-8 mt-4">
+      <div :class="[
+        hasSidebar ? 'mx-auto w-full max-w-[112.5rem] px-3 sm:px-6' : 'container mx-auto max-w-7xl px-4',
+        'flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-2 text-[var(--txt-30)] text-xs sm:text-sm',
+      ]">
+        <span>&copy; 2024 - {{ currentYear }} Niina's Blog</span>
+        <span aria-hidden="true">·</span>
         <a href="/rss.xml" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:text-[var(--txt-50)] transition-colors" aria-label="RSS 订阅（新窗口打开）">
           <Icon name="mdi:rss" class="w-3.5 h-3.5" aria-hidden="true" />
           <span>RSS</span>
         </a>
+        <!-- 移动端顶栏非吸顶，在非首页页脚同行附带返回主页药丸 -->
+        <NuxtLink
+          v-if="!hasSidebar"
+          to="/"
+          class="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--panel-bg)] text-[var(--txt-75)] border border-[var(--line-color)] hover:bg-[var(--panel-bg-hover)] hover:text-[var(--primary)] transition-colors"
+        >
+          <Icon name="mdi:arrow-left" class="w-3.5 h-3.5" aria-hidden="true" />
+          <span>返回主页</span>
+        </NuxtLink>
       </div>
     </footer>
 
