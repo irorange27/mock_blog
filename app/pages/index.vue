@@ -44,7 +44,7 @@ const prefersReducedMotion = () =>
     <ul ref="postList" id="post-list" class="space-y-3 outline-none" tabindex="-1">
       <li v-for="post in currentPosts" :key="post.path">
         <article
-          class="card-base px-4 pt-3 pb-4 sm:px-7 sm:pt-4 sm:pb-6 hover:border-[var(--line-strong)] hover:-translate-y-0.5 transition-all duration-200">
+          class="card-base px-4 pt-3 pb-4 sm:px-7 sm:pt-4 sm:pb-6 hover:-translate-y-0.5 transition-all duration-200">
           <div>
             <NuxtLink :to="post.path" class="block mb-2">
               <h2 class="text-xl font-bold leading-snug text-[var(--txt-90)] hover:text-[var(--primary)] transition-colors">
@@ -52,21 +52,25 @@ const prefersReducedMotion = () =>
               </h2>
             </NuxtLink>
 
-            <div class="flex flex-wrap items-center gap-y-1 text-[var(--txt-30)] text-sm mb-3">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[var(--txt-30)] text-sm mb-3">
               <PostTimestamps :date="post.date" :updated="post.updated" />
-              <template v-if="post.tags?.length">
-                <span class="mx-2" aria-hidden="true">·</span>
-                <ul class="flex flex-wrap gap-1.5">
-                  <li v-for="tag in post.tags" :key="tag">
-                    <NuxtLink
-                      :to="`/tags/${tag}`"
-                      class="chip px-2.5 py-0.5 text-xs rounded-full"
-                    >
-                      {{ tag }}
-                    </NuxtLink>
-                  </li>
-                </ul>
-              </template>
+              <span aria-hidden="true">·</span>
+              <NuxtLink
+                :to="`/categories/${post.categories || '默认'}`"
+                class="hover:text-[var(--primary)] transition-colors"
+              >
+                {{ post.categories || '默认' }}
+              </NuxtLink>
+              <ul v-if="post.tags?.length" class="flex flex-wrap gap-1.5 basis-full">
+                <li v-for="tag in post.tags" :key="tag">
+                  <NuxtLink
+                    :to="`/tags/${tag}`"
+                    class="chip px-2.5 py-0.5 text-xs rounded-full"
+                  >
+                    {{ tag }}
+                  </NuxtLink>
+                </li>
+              </ul>
             </div>
 
             <p class="text-[var(--txt-50)] text-sm leading-relaxed line-clamp-2">

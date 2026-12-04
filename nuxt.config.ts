@@ -10,7 +10,9 @@ import { alphaTab } from '@coderline/alphatab-vite'
 export default defineNuxtConfig({
   compatibilityDate: '2024-12-31',
   srcDir: 'app/',
-  devtools: { enabled: true },
+  // Nuxt DevTools 会在页面底部正中注入 position:fixed 的 #nuxt-devtools-anchor / frame（50%, bottom:0），
+  // 命中 WebKit BoxSide::Bottom 边缘采样并锁死底栏颜色；需要时可通过 NUXT_DEVTOOLS=1 pnpm dev 临时开启
+  devtools: { enabled: process.env.NUXT_DEVTOOLS === '1' },
   modules: [
     '@nuxt/content',
     '@nuxtjs/tailwindcss',
@@ -102,11 +104,10 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      // viewport-fit=cover：让页面能画进 iPhone 的刘海与 Home 指示条区域。
-      // 不加的话 iOS 把这两条留白交给 Safari 自己填色（按系统深浅色走，
-      // 系统深色时就是纯黑），站点配色再对也接不上。
-      // 画进去之后的遮挡由 main.css 的 env(safe-area-inset-*) 处理。
-      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
+      // 不加 viewport-fit=cover 与 meta[name="theme-color"]：
+      // iOS Safari 在存在 theme-color 时会停用自动背景采样，并缓存首次加载的
+      // theme-color 直到页面刷新；去掉两者后 Safari 会直接跟随 html/body 底色实时重染工具栏。
+      viewport: 'width=device-width, initial-scale=1',
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.loli.net' },

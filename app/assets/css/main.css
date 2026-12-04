@@ -70,8 +70,8 @@
     --link-visited: oklch(0.50 0.17 calc(var(--hue) + 32));
     --danger: oklch(0.51 0.19 calc(var(--hue) + 127));
 
-    --page-bg: oklch(0.985 0.008 var(--hue));
-    --nav-bg: oklch(0.985 0.008 var(--hue) / 0.8);
+    --page-bg: #f7faff;
+    --nav-bg: rgba(247, 250, 255, 0.85);
 
     --card-bg: oklch(0.995 0.003 var(--hue));
     --card-bg-60: oklch(0.995 0.003 var(--hue) / 0.6);
@@ -121,8 +121,8 @@ html.dark-mode {
     --link-visited: oklch(0.70 0.13 calc(var(--hue) + 32));
     --danger: oklch(0.70 0.17 calc(var(--hue) + 127));
 
-    --page-bg: oklch(0.17 0.015 var(--hue));
-    --nav-bg: oklch(0.17 0.015 var(--hue) / 0.8);
+    --page-bg: #0b1016;
+    --nav-bg: rgba(11, 16, 22, 0.85);
 
     --card-bg: oklch(0.235 0.018 var(--hue));
     --card-bg-60: oklch(0.235 0.018 var(--hue) / 0.6);
@@ -175,7 +175,7 @@ html {
     overflow-x: clip;
     /* 页面底色 html/body 都挂同色：html 供画布传播，body 供 WebKit
        回退采样；明暗切换靠 .dark-mode 改写 --page-bg，两者自动跟随 */
-    background-color: var(--page-bg);
+    background-color: #f7faff;
     /* 跟站点主题一致（不是跟系统）：暗色下滚动条、输入框等原生控件
        才不会按 light 渲染闪白 */
     color-scheme: light;
@@ -183,12 +183,20 @@ html {
 
 body {
     font-family: var(--font-sans);
+    /* 铺满视口高度，确保 iOS Safari 26+ 等对 body 底部边缘采样时能命中当前主题底色 */
+    min-height: 100dvh;
     /* 见上：iOS 橡皮筋区的兜底画布，与 html 同色 */
-    background-color: var(--page-bg);
+    background-color: #f7faff;
+    color: var(--txt-90);
 }
 
 html.dark-mode {
     color-scheme: dark;
+    background-color: #0b1016;
+}
+
+html.dark-mode body {
+    background-color: #0b1016;
 }
 
 /* 锚点跳转：平滑滚动，且标题不被 sticky 导航遮住 */
@@ -302,7 +310,7 @@ html {
 
 .card-base {
     background-color: var(--card-bg);
-    border: 1px solid var(--line-color);
+    border: 0;
     border-radius: 0.5rem;
 }
 

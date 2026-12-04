@@ -55,8 +55,13 @@ watch(() => route.path, () => {
 </script>
 
 <template>
-  <nav aria-label="主导航" class="site-nav sticky top-0 z-50 bg-[var(--nav-bg)] backdrop-blur-md">
-    <div :class="isFullWidth ? 'mx-auto w-full max-w-[112.5rem] px-3 sm:px-6' : 'container mx-auto max-w-6xl px-4 sm:px-6'">
+  <!-- 移动端保持静态流（md 起再粘性吸顶）：WebKit 在用户点击交互后会冻结贴顶 sticky 全宽栏的
+       fixedContainerEdges 采样色直到刷新（Page::canSampleTopFixedContainerEdge），进而短路掉
+       iOS Safari 顶/底栏对 body 背景的实时跟随；桌面端保留吸顶与毛玻璃。 -->
+  <nav aria-label="主导航" class="relative md:sticky md:top-0 z-50">
+    <!-- 移动端使用纯色背景（仅桌面端启用毛玻璃），避免 iOS Safari 对 sticky + backdrop-filter 缓存旧色调 -->
+    <div class="site-nav bg-[var(--page-bg)] md:bg-[var(--nav-bg)] md:backdrop-blur-md">
+      <div :class="isFullWidth ? 'mx-auto w-full max-w-[112.5rem] px-3 sm:px-6' : 'container mx-auto max-w-6xl px-4 sm:px-6'">
       <div class="flex items-center justify-between h-14">
         <!-- 品牌即返回首页入口：字号配色与导航项一致（text-sm + 同套颜色变量）。
              内容页用导航「当前项」的主题色 + 左箭头强调回去的引导 -->
@@ -151,6 +156,7 @@ watch(() => route.path, () => {
       >
         {{ item.name }}
       </NuxtLink>
+      </div>
     </div>
   </nav>
 </template>
