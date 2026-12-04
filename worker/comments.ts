@@ -4,7 +4,7 @@ import type { DurableObjectState, DurableObjectContext, Env } from './types'
 // 分片到每篇文章反而要再做一层聚合。单实例串行写入对本站量级完全够用。
 //
 // 身份沿用访客自填的「昵称 + 邮箱 + 网址」，不做服务端会话——即任何人都可以
-// 冒充昵称。这是刻意接受的取舍，防线只有 IP 限流 + 博主手动删除，详见 docs/comments.md。
+// 冒充昵称。这是刻意接受的取舍，防线只有 IP 限流 + 博主手动删除（密钥 COMMENT_ADMIN_TOKEN）。
 
 const NAME_MAX = 24
 const EMAIL_MAX = 254

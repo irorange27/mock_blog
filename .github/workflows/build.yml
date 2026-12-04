@@ -11,7 +11,6 @@ name: CI
 #
 # 这个 workflow 不发任何部署：GitHub Pages 已于 2026-10 关闭（那份产物没有 /api，
 # 评论会静默降级），Cloudflare Pages 项目 blog 也已断开 Git 连接。
-# 详见 docs/comments.md。
 
 env:
   CI: true

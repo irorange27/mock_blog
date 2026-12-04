@@ -1,5 +1,5 @@
 // Cloudflare Workers 一体化部署：静态资产（nuxt generate 产物）+ Worker API + 评论 Durable Object。
-// 本地预览：先 pnpm generate，再 pnpm cf:dev；部署：pnpm deploy。详见 docs/comments.md。
+// 本地预览：先 pnpm generate，再 pnpm cf:dev；部署：pnpm cf:deploy（删除评论令牌靠 wrangler secret put COMMENT_ADMIN_TOKEN）。
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "niina-blog",

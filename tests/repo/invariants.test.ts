@@ -41,6 +41,8 @@ draft: true
 ---
 
 这里紧跟全角标点：:spoiler{text="错"}
+这里方括号语法漏空格：:spoiler[错]
+这里方括号未知组件 :unknown[bad]
 
 这里发明了一个不存在的组件：
 
@@ -54,6 +56,11 @@ hello
 
 $$E = mc^2$$
 
+\`\`\`python
+import torch
+print(torch.__version__)
+\`\`\`
+
 ![缺图](/images/non-existent-file.webp)
 `
     const { errors } = await checkMarkdownHard(badPost, {
@@ -63,10 +70,12 @@ $$E = mc^2$$
       kind: 'post',
     })
 
-    expect(errors.some(e => e.includes('行内 MDC 前缺空格'))).toBe(true)
+    expect(errors.filter(e => e.includes('行内 MDC 前缺空格')).length).toBeGreaterThanOrEqual(2)
     expect(errors.some(e => e.includes('未知 MDC 块组件 ::callout'))).toBe(true)
+    expect(errors.some(e => e.includes('未知 MDC 行内组件 :unknown'))).toBe(true)
     expect(errors.some(e => e.includes('tracks="all" 非法'))).toBe(true)
     expect(errors.some(e => e.includes('单行 $$…$$'))).toBe(true)
+    expect(errors.some(e => e.includes('Pyodide 不支持原生扩展重库'))).toBe(true)
     expect(errors.some(e => e.includes('图片资源不存在'))).toBe(true)
   })
 
@@ -76,5 +85,26 @@ $$E = mc^2$$
     const sitemap = fs.readFileSync(path.join(ROOT, 'server/routes/sitemap.xml.ts'), 'utf8')
     expect(rss).toMatch(/!doc\.draft/)
     expect(sitemap).toMatch(/!doc\.draft/)
+  })
+
+  it('已删除文档不应在仓库中留下悬空 docs/*.md 引用', () => {
+    const checkDirs = ['app', 'worker', 'server', 'scripts', 'tests', '.github']
+    const files = ['AGENTS.md', 'README.md', 'wrangler.jsonc']
+    for (const d of checkDirs) {
+      for (const entry of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true, recursive: true })) {
+        if (entry.isFile() && /\.(ts|vue|mjs|js|yml|css)$/.test(entry.name)) {
+          files.push(path.relative(ROOT, path.join(entry.parentPath, entry.name)))
+        }
+      }
+    }
+    const broken = []
+    for (const rel of files) {
+      if (rel === 'tests/repo/invariants.test.ts') continue
+      const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8')
+      for (const m of txt.matchAll(/(?<![\w/.-])(docs\/[A-Za-z0-9_./-]+\.md)\b/g)) {
+        if (!fs.existsSync(path.join(ROOT, m[1]))) broken.push(`${rel} -> ${m[1]}`)
+      }
+    }
+    expect(broken).toEqual([])
   })
 })

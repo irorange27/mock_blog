@@ -933,7 +933,6 @@ html.dark-mode.lightbox-dark-ink .vel-modal .vel-img {
 /* ══════════════════════════════════════════
    评论（PostComments / PostComment）
    颜色一律走 token；正文按纯文本渲染，靠 white-space 保留换行。
-   见 docs/comments.md。
    ══════════════════════════════════════════ */
 
 .comments-section {

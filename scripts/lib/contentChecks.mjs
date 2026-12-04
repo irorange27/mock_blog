@@ -180,6 +180,7 @@ export async function checkMarkdownHard(raw, { filePath = '', rootDir = process.
   const nonFenceLines = []
   let fenceChar = null
   let fenceLen = 0
+  let fenceLang = ''
   let mdcDepth = 0
 
   for (let i = 0; i < lines.length; i++) {
@@ -191,13 +192,20 @@ export async function checkMarkdownHard(raw, { filePath = '', rootDir = process.
       if (!fenceChar) {
         fenceChar = marker[0]
         fenceLen = marker.length
+        fenceLang = fenceMatch[2].trim().split(/\s+/)[0]?.toLowerCase() || ''
       } else if (fenceChar === marker[0] && marker.length >= fenceLen && fenceMatch[2].trim() === '') {
         fenceChar = null
         fenceLen = 0
+        fenceLang = ''
       }
       continue
     }
-    if (fenceChar) continue
+    if (fenceChar) {
+      if (['python', 'py', 'python3'].includes(fenceLang) && /\b(?:import|from)\s+(torch|tensorflow|jax)\b/.test(line)) {
+        errors.push(`Pyodide 不支持原生扩展重库 @L${lineNo}: ${line.trim()}`)
+      }
+      continue
+    }
 
     nonFenceLines.push({ lineNo, line })
     const trimmed = line.trim()
@@ -228,10 +236,10 @@ export async function checkMarkdownHard(raw, { filePath = '', rootDir = process.
       errors.push(`行间公式 @L${lineNo}: 单行 $$…$$ 会被当成行内公式（不居中），请让两个 $$ 各自独占一行`)
     }
 
-    // 行内 MDC 与本地图片资产检查（剔除行内代码）
+    // 行内 MDC（:comp{...} 与 :comp[...]）与本地图片资产检查（剔除行内代码）
     const clean = maskInlineCode(line)
-    for (const m of clean.matchAll(/(?<!:):([a-zA-Z][a-zA-Z0-9-]*)\{([^}]*)\}/g)) {
-      const [full, comp, attrStr] = m
+    for (const m of clean.matchAll(/(?<!:):([a-zA-Z][a-zA-Z0-9-]*)(?:\{([^}]*)\}|\[([^\]]*)\])/g)) {
+      const [full, comp, attrStr, bracketSlot] = m
       const idx = m.index ?? 0
       const prevChar = idx > 0 ? clean[idx - 1] : ''
       if (idx > 0 && !ALLOWED_INLINE_BEFORE_RE.test(prevChar)) {
@@ -239,8 +247,10 @@ export async function checkMarkdownHard(raw, { filePath = '', rootDir = process.
       }
       if (!mdcSet.has(comp)) {
         errors.push(`未知 MDC 行内组件 :${comp} @L${lineNo}`)
-      } else {
+      } else if (attrStr !== undefined) {
         validateMdcUsage(comp, attrStr, { lineNo, rootDir, errors, isBlock: false })
+      } else if (comp === 'spoiler' && !bracketSlot?.trim()) {
+        errors.push(`spoiler @L${lineNo} 插槽文本不能为空`)
       }
     }
 

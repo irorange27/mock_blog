@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 文章评论区：列表 + 主楼回复 + 发表表单 + 博主删除入口。
 //
-// 设计取舍（详见 docs/comments.md）：
+// 设计取舍（服务端见 worker/comments.ts，前端规范化见 utils/comments.ts）：
 // - 评论正文按纯文本渲染，不解析 Markdown / 不注入 HTML；
 // - 昵称、邮箱、网址是访客自填的，没有服务端会话，本版不防冒充；
 // - 身份存在 localStorage，下次来访自动带上。
