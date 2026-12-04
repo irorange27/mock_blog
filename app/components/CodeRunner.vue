@@ -2,12 +2,43 @@
 // 给 js / ts / python 代码块加「运行」按钮,浏览器本地执行,输出显示在代码块下方。
 // 与 CodeCopy 是一对：共用 usePreEnhancer 观察器和 main.css 的 .code-btn 基础样式，
 // 本组件会把 .code-copy-btn 左移让位（样式见下），两者需同增同删。
+// 执行引擎（codeExec.ts）只在用户真正点击「运行」时动态加载，不拖慢文章切换。
+import type { OutputLine, RunnerKind } from '~/utils/codeExec'
+
+type CodeExecModule = typeof import('~/utils/codeExec')
+let codeExecMod: CodeExecModule | null = null
+let codeExecPromise: Promise<CodeExecModule> | null = null
+
+function loadCodeExec(): Promise<CodeExecModule> {
+  if (codeExecMod) return Promise.resolve(codeExecMod)
+  if (!codeExecPromise) {
+    codeExecPromise = import('~/utils/codeExec')
+      .then((mod) => {
+        codeExecMod = mod
+        return mod
+      })
+      .catch((err) => {
+        codeExecPromise = null
+        throw err
+      })
+  }
+  return codeExecPromise
+}
+
+function detectRunnerKind(pre: HTMLElement): RunnerKind | null {
+  const cls = `${pre.className} ${pre.querySelector('code')?.className ?? ''}`
+  const lang = (cls.match(/language-([\w+#-]+)/)?.[1] ?? '').toLowerCase()
+  if (['js', 'javascript', 'mjs', 'cjs'].includes(lang)) return 'js'
+  if (['ts', 'typescript', 'mts'].includes(lang)) return 'ts'
+  if (['py', 'python'].includes(lang)) return 'python'
+  return null
+}
 
 const enhance = () => {
   document.querySelectorAll('pre:not([data-run-done])').forEach((pre) => {
     const el = pre as HTMLElement
     el.setAttribute('data-run-done', 'true')
-    const kind = detectRunner(el)
+    const kind = detectRunnerKind(el)
     if (!kind) return
     el.setAttribute('data-runnable', kind)
 
@@ -28,7 +59,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  terminateAllWorkers()
+  codeExecMod?.terminateAllWorkers()
   document.removeEventListener('visibilitychange', onVisibilityChange)
   stopTitleFlash()
 })
@@ -83,7 +114,7 @@ function execute(pre: HTMLElement, btn: HTMLButtonElement, kind: RunnerKind) {
     close.title = '收起输出'
     close.setAttribute('aria-label', '收起输出')
     close.addEventListener('click', () => {
-      terminateWorker(pre)
+      codeExecMod?.terminateWorker(pre)
       panel!.remove()
     })
     panel.appendChild(close)
@@ -112,7 +143,8 @@ function execute(pre: HTMLElement, btn: HTMLButtonElement, kind: RunnerKind) {
   setButtonIcon(btn, 'mdi:loading')
   btn.classList.add('is-loading')
   btn.title = '运行中'
-  runCode(pre, kind, code, append)
+  loadCodeExec()
+    .then(mod => mod.runCode(pre, kind, code, append))
     .catch((e: any) => append({ type: 'error', text: `无法执行: ${e?.message ?? e}` }))
     .finally(() => {
       btn.disabled = false

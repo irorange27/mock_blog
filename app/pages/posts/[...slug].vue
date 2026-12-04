@@ -3,8 +3,75 @@ const route = useRoute()
 // route.path 是百分号编码的（中文 slug 会变成 %E4%BD%A0…），Content 数据库里存的是解码后的原文
 const decodedPath = decodeURIComponent(route.path)
 const { data } = await useAsyncData(`content-${decodedPath}`, () =>
-  queryCollection('posts').path(decodedPath).first()
+  queryCollection('posts')
+    .select('id', 'path', 'title', 'description', 'date', 'updated', 'categories', 'tags', 'body')
+    .path(decodedPath)
+    .first()
 )
+
+// 递归检查文章 AST 是否含 KaTeX 公式节点，命中即短路；
+// 仅含公式的文章才挂载 LazyKatexStyles，避免首页与普通文章下载 38.5KB KaTeX CSS。
+function hasMathNode(node: unknown): boolean {
+  if (!node) return false
+  if (Array.isArray(node)) {
+    const props = node[1]
+    if (props && typeof props === 'object' && !Array.isArray(props)) {
+      const cls = (props as Record<string, unknown>).className ?? (props as Record<string, unknown>).class
+      if (typeof cls === 'string' && cls.includes('katex')) return true
+      if (Array.isArray(cls) && cls.some(c => typeof c === 'string' && c.includes('katex'))) return true
+    }
+    for (let i = 0; i < node.length; i++) {
+      if (hasMathNode(node[i])) return true
+    }
+    return false
+  }
+  if (typeof node === 'object') {
+    const obj = node as Record<string, unknown>
+    if (Array.isArray(obj.value)) return hasMathNode(obj.value)
+    if (Array.isArray(obj.children)) return hasMathNode(obj.children)
+  }
+  return false
+}
+
+const hasMath = computed(() => hasMathNode(data.value?.body))
+
+// 评论区位于文章最底部：滚动接近视口（提前 400px）时再挂载并拉取 /api/comments，
+// 避免点进长文瞬间抢占首帧渲染与网络带宽；带 #comments 锚点或 ?admin 时立即加载。
+const commentsAnchor = ref<HTMLElement | null>(null)
+const shouldLoadComments = ref(false)
+let commentsObserver: IntersectionObserver | null = null
+
+onMounted(() => {
+  if (
+    typeof IntersectionObserver === 'undefined'
+    || route.hash === '#comments-heading'
+    || 'admin' in route.query
+  ) {
+    shouldLoadComments.value = true
+    return
+  }
+  const el = commentsAnchor.value
+  if (!el) {
+    shouldLoadComments.value = true
+    return
+  }
+  commentsObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some(e => e.isIntersecting)) {
+        shouldLoadComments.value = true
+        commentsObserver?.disconnect()
+        commentsObserver = null
+      }
+    },
+    { rootMargin: '400px 0px' },
+  )
+  commentsObserver.observe(el)
+})
+
+onUnmounted(() => {
+  commentsObserver?.disconnect()
+  commentsObserver = null
+})
 
 const slug = computed(() => {
   if (!data.value) return ''
@@ -65,6 +132,8 @@ useSeoMeta({
 
     <TableOfContents v-if="data?.body?.toc?.links?.length" :toc="data.body.toc.links" />
 
+    <LazyKatexStyles v-if="hasMath" />
+
     <div class="prose max-w-4xl">
       <ContentRenderer v-if="data" :value="data" />
     </div>
@@ -92,10 +161,11 @@ useSeoMeta({
       </NuxtLink>
     </nav>
 
-    <!-- 评论区只在客户端渲染：评论要按需从 Worker 拉取，预渲染 HTML 里没有它，
-         静态产物不必为它留占位，SEO 也不受影响 -->
-    <ClientOnly>
-      <PostComments v-if="slug" :slug="slug" class="comments-section" />
-    </ClientOnly>
+    <!-- 评论区只在客户端且接近视口时按需挂载：静态产物不占位，也不拖慢点击文章时的首帧渲染 -->
+    <div ref="commentsAnchor">
+      <ClientOnly>
+        <LazyPostComments v-if="shouldLoadComments && slug" :slug="slug" class="comments-section" />
+      </ClientOnly>
+    </div>
   </article>
 </template>

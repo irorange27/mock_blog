@@ -1,8 +1,4 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-// python3：shiki 内置只有 python/py，把 python 语法改名注册，```python3 代码块才能高亮
-const __pyGrammar = (await import('@shikijs/langs/python')).default
-const python3 = { ...(Array.isArray(__pyGrammar) ? __pyGrammar[0] : __pyGrammar), name: 'python3', displayName: 'Python 3' }
-
 // alphaTab 靠 Web Worker / AudioWorklet 渲染和发声，Vite 会拆散 worker 入口，
 // 官方插件负责接住。字体和 soundfont 不让它拷贝，走 public/ 自托管（见 public/fonts/alphatab、public/soundfont）
 import { alphaTab } from '@coderline/alphatab-vite'
@@ -20,8 +16,59 @@ export default defineNuxtConfig({
     '@nuxt/test-utils/module',
     '@nuxtjs/color-mode',
   ],
+  // 静态站点部署在 Cloudflare Assets 上没有 /api/_nuxt_icon 运行时接口：
+  // 服务端预渲染走本地集合，客户端只用本地打包好的小体量 clientBundle，彻底消除对 api.iconify.design 的外部请求。
   icon: {
     collections: ['mdi'],
+    provider: { server: 'server', client: 'none' },
+    clientBundle: {
+      scan: true,
+      // 动态拼名或通过 setButtonIcon 注入的图标显式兜底，避免静态扫描漏掉
+      icons: [
+        'mdi:alert-octagon-outline',
+        'mdi:alert-outline',
+        'mdi:arrow-left',
+        'mdi:check',
+        'mdi:chevron-down',
+        'mdi:chevron-up',
+        'mdi:content-copy',
+        'mdi:format-list-bulleted',
+        'mdi:fullscreen',
+        'mdi:fullscreen-exit',
+        'mdi:github',
+        'mdi:headphones',
+        'mdi:information-outline',
+        'mdi:lightbulb-on-outline',
+        'mdi:loading',
+        'mdi:magnify',
+        'mdi:metronome',
+        'mdi:minus',
+        'mdi:music-note',
+        'mdi:pause',
+        'mdi:play',
+        'mdi:plus',
+        'mdi:reload',
+        'mdi:repeat',
+        'mdi:rss',
+        'mdi:star',
+        'mdi:star-four-points-outline',
+        'mdi:stop',
+        'mdi:timer-play-outline',
+        'mdi:update',
+        'mdi:volume-off',
+        'mdi:weather-night',
+        'mdi:white-balance-sunny',
+      ],
+    },
+  },
+  // 首屏避免全页可见 NuxtLink 同时预取十几个 _payload.json 抢占带宽；
+  // 改为交互预取（悬停/聚焦/轻触时立即预取目标文章 payload），兼顾首屏与点击切页速度。
+  experimental: {
+    defaults: {
+      nuxtLink: {
+        prefetchOn: { visibility: false, interaction: true },
+      },
+    },
   },
   // Nuxt 4.6 的 vite-builder 改用原生 import() 解析 postcss 插件，tailwindcss v3
   // 没有 exports map，'tailwindcss/nesting' 会被当成目录导入而报 NUXT_B7027。
@@ -45,6 +92,14 @@ export default defineNuxtConfig({
     { path: '~/components/comments', pathPrefix: false },
   ],
   hooks: {
+    // python3：shiki 内置只有 python/py；之前把整份 python TextMate 语法对象塞进 highlight.langs，
+    // 会被 @nuxtjs/mdc 序列化进每个页面的 window.__NUXT__.config（每页白增 ~65 KB）。
+    // 在解析前把 ```python3 围栏归一成 ```python，高亮完全一致且 CodeRunner 也能直接运行。
+    'content:file:beforeParse'(ctx) {
+      if (typeof ctx.file.body === 'string' && ctx.file.body.includes('python3')) {
+        ctx.file.body = ctx.file.body.replace(/^([ \t]*`{3,})python3(?=\s|$)/gm, '$1python')
+      }
+    },
     // @nuxt/content v3 的 path-meta 用 slugify 生成 path，会剥离中文等非 ASCII 字符；
     // 纯中文文件名若未在 frontmatter 显式写 path，会退化成 "/posts"（撞上文章列表页）。
     // 这里兜底：对 posts 集合中含非 ASCII 字符且 frontmatter 未显式声明 path 的文件，
@@ -78,12 +133,9 @@ export default defineNuxtConfig({
             default: 'github-light',
             dark: 'github-dark',
           },
-          // langs 覆盖 shiki 默认语言集 = v3 默认 ∪ v2 preload 全部语言。
-          // python3：shiki 内置只有 python/py，把 python 语法改名注册，
-          // 文章里 ```python3 的代码块才能高亮
+          // langs 覆盖 shiki 默认语言集 = v3 默认 ∪ v2 preload 全部语言
           langs: [
             'js', 'jsx', 'json', 'ts', 'tsx', 'vue', 'css', 'html', 'bash', 'md', 'mdc', 'yaml', 'shell', 'python', 'py',
-            python3,
           ],
         },
       },
@@ -95,8 +147,22 @@ export default defineNuxtConfig({
       failOnError: false,
     },
   },
-  // /tags 的汇总在 /categories（分类与标签同页），把直觉 URL 接住
+  // 显式声明静态路由的 prerender: true：
+  // Nuxt 客户端 payload 查找用 percent-encoded pathname 比对 builds/meta 的未编码中文路径会失配，
+  // 导致点击中文 slug 文章（及中文分类/标签）跳过 _payload.json、回退下载 ~1.5MB SQLite WASM + sql_dump。
+  // 走 routeRules 后 shouldLoadPayload 同步命中，直接读十几 KB 的 _payload.json。
   routeRules: {
+    '/': { prerender: true },
+    '/archives': { prerender: true },
+    '/about': { prerender: true },
+    '/links': { prerender: true },
+    '/moments': { prerender: true },
+    '/posts': { prerender: true },
+    '/posts/**': { prerender: true },
+    '/categories': { prerender: true },
+    '/categories/**': { prerender: true },
+    '/tags/**': { prerender: true },
+    // /tags 的汇总在 /categories（分类与标签同页），把直觉 URL 接住
     '/tags': { redirect: '/categories' },
     // 草稿预览页只在 dev 用。预渲染插件会把 pages 目录里所有静态路由都排进
     // 队列（crawlLinks 开着，不看有没有链接），不显式关掉就会生成 /drafts/index.html
@@ -110,16 +176,30 @@ export default defineNuxtConfig({
       viewport: 'width=device-width, initial-scale=1',
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        // 主拉丁正文字体提前并行拉取，不必等 entry.css 解析完才发现
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/CrimsonText-latin-400-normal.woff2', crossorigin: 'anonymous' },
         { rel: 'preconnect', href: 'https://fonts.loli.net' },
         { rel: 'preconnect', href: 'https://gstatic.loli.net', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap' },
+        // 第三方中文字体改为非阻塞异步加载（media=print + onload 切回 all），避免阻塞首屏 FCP/LCP
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap',
+          media: 'print',
+          onload: "this.media='all'",
+        },
+      ],
+      noscript: [
+        {
+          innerHTML: '<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap">',
+        },
       ],
       htmlAttrs: {
         lang: 'zh-CN',
       },
     }
   },
-  css: ['@/assets/css/main.css', 'katex/dist/katex.min.css'],
+  // KaTeX CSS（~38.5KB）不再全局阻塞加载，改为仅在含数学公式的文章页按需引入（见 pages/posts/[...slug].vue）
+  css: ['@/assets/css/main.css'],
   vite: {
     plugins: [alphaTab({ assetOutputDir: false })],
     optimizeDeps: {

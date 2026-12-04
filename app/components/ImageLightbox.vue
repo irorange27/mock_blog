@@ -5,6 +5,8 @@ import { defineAsyncComponent } from 'vue'
 const VueEasyLightbox = defineAsyncComponent(() => import('vue-easy-lightbox'))
 
 const visible = ref(false)
+// 首次真正点击图片前不挂载异步组件，避免 vue-easy-lightbox chunk 在无交互时提前下载
+const hasOpened = ref(false)
 const imgs = ref<string[]>([])
 const index = ref(0)
 
@@ -12,6 +14,7 @@ const lightboxDarkInkClass = 'lightbox-dark-ink'
 let lastTrigger: HTMLElement | null = null
 
 const showLightbox = (src: string, isDarkInk: boolean, trigger?: HTMLElement | null) => {
+  hasOpened.value = true
   imgs.value = [src]
   index.value = 0
   lastTrigger = trigger ?? (document.activeElement as HTMLElement | null)
@@ -69,6 +72,7 @@ onUnmounted(() => {
 
 <template>
   <VueEasyLightbox
+    v-if="hasOpened"
     class="image-lightbox"
     :visible="visible"
     :imgs="imgs"

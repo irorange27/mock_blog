@@ -4,6 +4,18 @@ const currentYear = new Date().getFullYear()
 // 只有首页挂侧栏（Profile + 动态）；文章页与其余页面都是单列，专注内容
 const route = useRoute()
 const hasSidebar = computed(() => route.path === '/')
+
+// 站内搜索组件本身按需懒加载（点击搜索或按下 ⌘K/Ctrl+K 时才下载 SiteSearch + 分词/BM25 引擎）
+const { isOpen: isSearchOpen, open: openSearch, close: closeSearch } = useSiteSearch()
+const onGlobalKeydown = (e: KeyboardEvent) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    if (isSearchOpen.value) closeSearch()
+    else openSearch()
+  }
+}
+onMounted(() => window.addEventListener('keydown', onGlobalKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
 </script>
 
 <template>
@@ -23,7 +35,7 @@ const hasSidebar = computed(() => route.path === '/')
       <!-- 移动端：正文上方放紧凑版博主资料；首页时最近动态也在这里（文章列表上方，见 RecentMoments 内的条数限制） -->
       <div class="lg:hidden mb-5">
         <AuthorProfile
-          avatar="/avatar.png"
+          avatar="/avatar.webp"
           github="https://github.com/irorange27"
           name="Niina"
           compact
@@ -39,7 +51,7 @@ const hasSidebar = computed(() => route.path === '/')
           <div class="space-y-6 lg:sticky lg:top-20">
             <div class="hidden lg:block">
               <AuthorProfile
-                avatar="/avatar.png"
+                avatar="/avatar.webp"
                 github="https://github.com/irorange27"
                 name="Niina"
               />
@@ -87,11 +99,14 @@ const hasSidebar = computed(() => route.path === '/')
     </footer>
 
     <ClientOnly>
-      <CodeCopy />
-      <CodeRunner />
-      <CodeFold />
-      <SiteSearch />
-      <ImageLightbox />
+      <!-- 代码增强与图片灯箱只在内容页（非首页）挂载并按需拆包，避免拖慢首页首屏 JS 加载与水合 -->
+      <template v-if="!hasSidebar">
+        <LazyCodeCopy />
+        <LazyCodeRunner />
+        <LazyCodeFold />
+        <LazyImageLightbox />
+      </template>
+      <LazySiteSearch v-if="isSearchOpen" />
       <BackToTop />
     </ClientOnly>
   </div>

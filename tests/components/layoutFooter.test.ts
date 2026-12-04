@@ -13,7 +13,9 @@ mockNuxtImport('useRoute', () => () => ({
 describe('DefaultLayout 页脚', () => {
   it('非首页在 footer 同行展示「返回主页」药丸，首页不展示', async () => {
     currentPath.value = '/posts/demo-post'
-    const postWrapper = await mountSuspended(DefaultLayout)
+    const postWrapper = await mountSuspended(DefaultLayout, {
+      global: { stubs: { ClientOnly: true } },
+    })
     const footer = postWrapper.find('footer')
     expect(footer.exists()).toBe(true)
     const backPill = footer.find('a[href="/"][class*="rounded-full"]')
@@ -23,7 +25,9 @@ describe('DefaultLayout 页脚', () => {
     expect(footer.find('a[href="/rss.xml"]').exists()).toBe(true)
 
     currentPath.value = '/'
-    const homeWrapper = await mountSuspended(DefaultLayout)
+    const homeWrapper = await mountSuspended(DefaultLayout, {
+      global: { stubs: { ClientOnly: true } },
+    })
     expect(homeWrapper.find('footer a[href="/"][class*="rounded-full"]').exists()).toBe(false)
   })
 })

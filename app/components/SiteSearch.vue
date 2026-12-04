@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { BlogSearchEngine, type SearchHit, type SearchIndexPayload } from '~/utils/searchEngine'
+// 只做类型导入：真正打开搜索框时才动态加载 searchEngine 与 miniJieba，避免进首屏 JS
+import type { BlogSearchEngine, SearchHit, SearchIndexPayload } from '~/utils/searchEngine'
 
-const { isOpen, open, close } = useSiteSearch()
+const { isOpen, close } = useSiteSearch()
 const router = useRouter()
 
 const query = ref('')
@@ -19,12 +20,14 @@ const ensureEngine = async () => {
   if (!enginePromise) {
     isLoading.value = true
     loadError.value = null
-    enginePromise = fetch('/search-index.json')
-      .then((res) => {
+    enginePromise = Promise.all([
+      import('~/utils/searchEngine'),
+      fetch('/search-index.json').then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json() as Promise<SearchIndexPayload>
-      })
-      .then((payload) => {
+      }),
+    ])
+      .then(([{ BlogSearchEngine }, payload]) => {
         const engine = new BlogSearchEngine(payload)
         engineRef.value = engine
         return engine
@@ -60,7 +63,7 @@ watch(isOpen, (val) => {
     query.value = ''
     activeIndex.value = 0
   }
-})
+}, { immediate: true })
 
 const selectHit = (hit: SearchHit) => {
   close()
@@ -73,13 +76,6 @@ const applyExample = (text: string) => {
 }
 
 const onKeydown = (e: KeyboardEvent) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault()
-    if (isOpen.value) close()
-    else open()
-    return
-  }
-
   if (!isOpen.value) return
 
   if (e.key === 'Escape') {

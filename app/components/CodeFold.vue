@@ -6,14 +6,25 @@ const FOLD_LINE_THRESHOLD = 22
 const FOLD_HEIGHT_THRESHOLD = 400
 
 usePreEnhancer(() => {
-  document.querySelectorAll<HTMLPreElement>('.prose pre:not([data-fold-done])').forEach((pre) => {
-    pre.setAttribute('data-fold-done', 'true')
+  const candidates = [...document.querySelectorAll<HTMLPreElement>('.prose pre:not([data-fold-done])')]
+  if (candidates.length === 0) return
+
+  // 先读后写（避免每个 <pre> 交替读 scrollHeight 和写属性造成多次强制同步重排）
+  const toFold: Array<{ pre: HTMLPreElement; lines: number }> = []
+  for (const pre of candidates) {
     const code = pre.querySelector('code')
-    if (!code) return
-
+    if (!code) continue
     const lines = (code.textContent || '').replace(/\n$/, '').split('\n').length
-    if (lines <= FOLD_LINE_THRESHOLD && pre.scrollHeight <= FOLD_HEIGHT_THRESHOLD) return
+    if (lines > FOLD_LINE_THRESHOLD || pre.scrollHeight > FOLD_HEIGHT_THRESHOLD) {
+      toFold.push({ pre, lines })
+    }
+  }
 
+  for (const pre of candidates) {
+    pre.setAttribute('data-fold-done', 'true')
+  }
+
+  for (const { pre, lines } of toFold) {
     pre.style.position = 'relative'
     pre.setAttribute('data-foldable', 'true')
     pre.setAttribute('data-folded', 'true')
@@ -46,7 +57,7 @@ usePreEnhancer(() => {
 
     bar.appendChild(btn)
     pre.appendChild(bar)
-  })
+  }
 })
 </script>
 

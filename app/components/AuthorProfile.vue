@@ -18,7 +18,8 @@ const { categories } = useBlogData()
         :alt="name"
         class="rounded-full object-cover shrink-0 ring-1 ring-[var(--line-color)]"
         :class="compact ? 'w-9 h-9' : 'w-12 h-12'"
-        loading="lazy"
+        decoding="async"
+        fetchpriority="high"
         width="80"
         height="80"
       >
