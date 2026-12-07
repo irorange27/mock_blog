@@ -17,6 +17,10 @@ links:
    url: 'https://kexue.fm/'
    avatar: 'https://kexue.fm/usr/themes/geekg/images/avatar.png'
    description: '苏剑林的博客，数学与机器学习的纠缠之地。'
+ - name: '属于CYY自己的世界'
+   url: 'https://blog.cyyself.name/'
+   avatar: 'https://avatars.githubusercontent.com/cyyself'
+   description: '好文字......'
 
 ---
 # 友情链接说明
