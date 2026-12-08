@@ -21,6 +21,10 @@ links:
    url: 'https://blog.cyyself.name/'
    avatar: 'https://avatars.githubusercontent.com/cyyself'
    description: '好文字......'
+ - name: '椒盐豆豉'
+   url: 'https://blog.douchi.space/'
+   avatar: 'https://blog.douchi.space/dino.gif'
+   description: '喜欢就买 不行就分，多喝热水 重启电脑。'
 
 ---
 # 友情链接说明
