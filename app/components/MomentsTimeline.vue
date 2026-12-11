@@ -139,7 +139,7 @@ const formatMomentTime = (date: string) => date.slice(11, 16)
         <button
           v-if="collapseLong && overflowPaths[moment.path]"
           type="button"
-          class="mt-1 text-xs text-[var(--primary)] hover:underline"
+          class="mt-1 text-xs text-[var(--txt-30)] hover:underline"
           :aria-expanded="Boolean(expandedPaths[moment.path])"
           @click="toggleExpand(moment.path)"
         >
