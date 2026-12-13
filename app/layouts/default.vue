@@ -32,7 +32,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
     <main id="main-content" tabindex="-1" :class="hasSidebar
       ? 'mx-auto w-full max-w-[112.5rem] px-3 sm:px-6 py-6 sm:py-10'
       : 'container mx-auto max-w-7xl px-3 sm:px-6 py-6 sm:py-10'">
-      <!-- 移动端：正文上方放紧凑版博主资料；首页时最近动态也在这里（文章列表上方，见 RecentMoments 内的条数限制） -->
+      <!-- 移动端：正文上方放紧凑版博主资料；首页时最近动态与最近阅读也在这里 -->
       <div class="lg:hidden mb-5">
         <AuthorProfile
           avatar="/avatar.webp"
@@ -41,6 +41,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
           compact
         />
         <RecentMoments v-if="hasSidebar" class="mt-6" />
+        <RecentReadings v-if="hasSidebar" class="mt-6" />
       </div>
 
       <!-- 只有首页是侧栏 + 正文双栏（1 : φ≈1.618 黄金分割，fr 弹性不写死像素）；其余页面单列居中 -->
@@ -59,6 +60,10 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
             <!-- 移动端的最近动态在上面渲染过了，这里只在桌面端显示，避免重复 -->
             <div class="hidden lg:block">
               <RecentMoments />
+            </div>
+            <!-- 最近阅读速览：与「动态」一致，始终在桌面侧栏展示入口与最新笔记 -->
+            <div class="hidden lg:block">
+              <RecentReadings />
             </div>
           </div>
         </aside>

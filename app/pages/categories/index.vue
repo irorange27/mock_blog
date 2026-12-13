@@ -1,10 +1,41 @@
 <script setup lang="ts">
+import { READING_CATEGORY_NAME } from '~/utils/reading'
+
 useSeoMeta({
   title: '分类与标签 | Niina\'s Blog',
-  description: '所有文章分类和标签。',
+  description: '所有文章分类、最近阅读笔记和标签。',
 })
 
 const { categories, tags } = useBlogData()
+
+const readingNoteCount = ref<number | null>(null)
+
+const staticReadingCount = computed(
+  () => categories.value.find(c => c.name === READING_CATEGORY_NAME)?.count ?? 0,
+)
+
+const otherCategories = computed(() =>
+  categories.value.filter(c => c.name !== READING_CATEGORY_NAME),
+)
+
+const readingCountLabel = computed(() => {
+  const total = (readingNoteCount.value ?? 0) + staticReadingCount.value
+  if (readingNoteCount.value === null && staticReadingCount.value === 0) return '费曼笔记'
+  return `${total} 篇`
+})
+
+onMounted(async () => {
+  try {
+    const res = await fetch('/api/readings?summary=1')
+    if (!res.ok) return
+    const data = (await res.json()) as { stats?: { publishedCount?: unknown } }
+    if (typeof data.stats?.publishedCount === 'number') {
+      readingNoteCount.value = data.stats.publishedCount
+    }
+  } catch {
+    // 本地 pnpm dev 无 Worker API 时保持静态回退文案
+  }
+})
 </script>
 
 <template>
@@ -13,7 +44,19 @@ const { categories, tags } = useBlogData()
     <div class="card-base p-4 sm:p-8">
       <h2 class="text-2xl font-bold mb-6 text-[var(--txt-90)]">分类</h2>
       <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <li v-for="category in categories" :key="category.name">
+        <li>
+          <NuxtLink
+            :to="`/categories/${READING_CATEGORY_NAME}`"
+            class="flex items-center justify-between gap-2 p-4 bg-[var(--panel-bg)] border border-[var(--line-color)] rounded-lg hover:bg-[var(--panel-bg-hover)] hover:border-[var(--line-strong)] transition"
+          >
+            <span class="inline-flex items-center gap-1.5 font-medium text-[var(--txt-90)] truncate">
+              <Icon name="mdi:book-open-page-variant-outline" class="w-4 h-4 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+              <span class="truncate">{{ READING_CATEGORY_NAME }}</span>
+            </span>
+            <span class="text-[var(--txt-50)] text-sm shrink-0">{{ readingCountLabel }}</span>
+          </NuxtLink>
+        </li>
+        <li v-for="category in otherCategories" :key="category.name">
           <NuxtLink
             :to="`/categories/${category.name}`"
             class="flex items-center justify-between p-4 bg-[var(--panel-bg)] rounded-lg hover:bg-[var(--panel-bg-hover)] transition"

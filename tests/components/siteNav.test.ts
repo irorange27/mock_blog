@@ -16,7 +16,7 @@ describe('SiteNav 组件', () => {
 
     const desktopCenter = nav.find('.hidden.md\\:flex.justify-self-center')
     expect(desktopCenter.exists()).toBe(true)
-    for (const label of ['首页', '分类', '归档', '友链', '关于']) {
+    for (const label of ['首页', '最近阅读', '分类', '归档', '友链', '关于']) {
       expect(desktopCenter.text()).toContain(label)
     }
 
@@ -53,7 +53,7 @@ describe('SiteNav 组件', () => {
     expect(trigger.attributes('aria-expanded')).toBe('true')
     const dropdown = wrapper.find('#nav-category-dropdown')
     expect(dropdown.exists()).toBe(true)
-    for (const label of ['全部分类', '归档', '友链', '关于']) {
+    for (const label of ['全部分类', '最近阅读', '归档', '友链', '关于']) {
       expect(dropdown.text()).toContain(label)
     }
 

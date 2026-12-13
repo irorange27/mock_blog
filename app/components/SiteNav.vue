@@ -4,8 +4,11 @@ const { open: openSearch } = useSiteSearch()
 
 // 首页内容铺满视口（见 default.vue），导航随之去掉 max-w；其余页面保持 container
 const isFullWidth = computed(() => route.path === '/')
+const READING_PATH = '/categories/最近阅读'
+
 const navItems = [
   { name: '首页', path: '/' },
+  { name: '最近阅读', path: READING_PATH },
   { name: '分类', path: '/categories' },
   { name: '归档', path: '/archives' },
   { name: '友链', path: '/links' },
@@ -16,20 +19,38 @@ const navItems = [
   ...(import.meta.env.DEV ? [{ name: '草稿', path: '/drafts' }] : []),
 ]
 
+const decodedRoutePath = computed(() => {
+  try {
+    return decodeURIComponent(route.path)
+  } catch {
+    return route.path
+  }
+})
+
 const isActive = (path: string) => {
-  if (path === '/') return route.path === '/'
-  return route.path.startsWith(path)
+  const current = decodedRoutePath.value
+  if (path === '/') return current === '/'
+  if (path === '/categories') {
+    return current.startsWith('/categories') && !current.startsWith(READING_PATH)
+  }
+  return current.startsWith(path)
 }
 
-// 窄屏单行放不下全部入口时，除「首页」外全部收进「分类 ▾」下拉里
-const collapsedNavItems = computed(() =>
-  navItems
+// 窄屏单行放不下全部入口时，除「首页」外全部收进「分类 ▾」下拉里；把「全部分类」置顶，其余紧随其后
+const collapsedNavItems = computed(() => {
+  const others = navItems
     .filter(item => item.path !== '/')
     .map(item => ({
       ...item,
       label: item.path === '/categories' ? '全部分类' : item.name,
-    })),
-)
+    }))
+  const catIdx = others.findIndex(item => item.path === '/categories')
+  if (catIdx > 0) {
+    const [cat] = others.splice(catIdx, 1)
+    others.unshift(cat!)
+  }
+  return others
+})
 const isCategoryMenuActive = computed(() =>
   collapsedNavItems.value.some(item => isActive(item.path)),
 )

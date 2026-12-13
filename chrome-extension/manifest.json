@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Niina's Blog · 费曼阅读笔记",
+  "short_name": "费曼阅读",
+  "version": "1.0.0",
+  "description": "主动捕捉正在阅读的网页文章与划线摘录，用费曼学习法输出总结并同步到博客「最近阅读」模块。",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "记录到博客「最近阅读」(Alt+Shift+R)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://blog.niina.pro/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+R",
+        "mac": "Alt+Shift+R"
+      },
+      "description": "打开「最近阅读」费曼笔记弹窗"
+    }
+  }
+}

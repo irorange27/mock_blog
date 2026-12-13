@@ -14,7 +14,7 @@ interface Recorded {
   headers: Headers
 }
 
-function createEnv(options: { postExists?: boolean; token?: string } = {}) {
+function createEnv(options: { postExists?: boolean; token?: string; readingToken?: string } = {}) {
   const calls: Recorded[] = []
 
   const assets: AssetFetcher = {
@@ -50,7 +50,9 @@ function createEnv(options: { postExists?: boolean; token?: string } = {}) {
   const env: Env = {
     ASSETS: assets,
     COMMENTS: namespace,
+    READINGS: namespace,
     COMMENT_ADMIN_TOKEN: options.token,
+    READING_ADMIN_TOKEN: options.readingToken,
   }
 
   return { env, calls }
@@ -183,5 +185,92 @@ describe('Worker 路由 — 已下线的接口', () => {
     expect(res.status).toBe(200)
     expect(await res.text()).toBe('asset')
     expect(ctx.calls).toHaveLength(0)
+  })
+})
+
+describe('Worker 路由 — 最近阅读', () => {
+  it('OPTIONS 预检返回 204 与 CORS 头（供 Chrome 插件跨域调用）', async () => {
+    const res = await run(ctx.env, '/api/readings', { method: 'OPTIONS' })
+    expect(res.status).toBe(204)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*')
+    expect(res.headers.get('Access-Control-Allow-Headers')).toContain('X-Reading-Token')
+  })
+
+  it('GET 公开列表无需令牌直接转发给 READINGS DO', async () => {
+    const res = await run(ctx.env, '/api/readings?tag=LLM')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*')
+    expect(ctx.calls[0]!.url).toBe('https://readings/list?tag=LLM')
+  })
+
+  it('读取 inbox 待整理列表必须提供正确令牌', async () => {
+    const { env, calls } = createEnv({ readingToken: 'r-secret' })
+    const denied = await run(env, '/api/readings?status=inbox')
+    expect(denied.status).toBe(403)
+    expect(calls).toHaveLength(0)
+
+    const ok = await run(env, '/api/readings?status=inbox', {
+      headers: { 'X-Reading-Token': 'r-secret' },
+    })
+    expect(ok.status).toBe(200)
+    expect(calls[0]!.url).toContain('status=inbox')
+    expect(calls[0]!.url).toContain('includeInboxCount=1')
+  })
+
+  it('GET /api/readings/verify 校验令牌并返回统计', async () => {
+    const { env, calls } = createEnv({ readingToken: 'r-secret' })
+    const bad = await run(env, '/api/readings/verify', {
+      headers: { 'X-Reading-Token': 'wrong' },
+    })
+    expect(bad.status).toBe(403)
+    expect(calls).toHaveLength(0)
+
+    const good = await run(env, '/api/readings/verify', {
+      headers: { 'X-Reading-Token': 'r-secret' },
+    })
+    expect(good.status).toBe(200)
+    expect(calls[0]!.url).toBe('https://readings/stats')
+  })
+
+  it('POST/PATCH/DELETE 校验令牌与请求体上限', async () => {
+    const { env, calls } = createEnv({ readingToken: 'r-secret' })
+
+    const unauth = await run(env, '/api/readings', {
+      method: 'POST',
+      body: JSON.stringify({ title: 'x', url: 'https://a.com' }),
+    })
+    expect(unauth.status).toBe(403)
+
+    const tooBig = await run(env, '/api/readings', {
+      method: 'POST',
+      headers: { 'X-Reading-Token': 'r-secret' },
+      body: 'x'.repeat(65 * 1024),
+    })
+    expect(tooBig.status).toBe(413)
+
+    const created = await run(env, '/api/readings', {
+      method: 'POST',
+      headers: { 'X-Reading-Token': 'r-secret', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'x', url: 'https://a.com', tldr: 'ok' }),
+    })
+    expect(created.status).toBe(200)
+    expect(calls[0]!.url).toBe('https://readings/create')
+
+    const patched = await run(env, '/api/readings/r-1', {
+      method: 'PATCH',
+      headers: { 'X-Reading-Token': 'r-secret', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tldr: 'updated' }),
+    })
+    expect(patched.status).toBe(200)
+    expect(calls[1]!.url).toBe('https://readings/update')
+    expect(JSON.parse(calls[1]!.body)).toEqual({ tldr: 'updated', id: 'r-1' })
+
+    const deleted = await run(env, '/api/readings/r-1', {
+      method: 'DELETE',
+      headers: { 'X-Reading-Token': 'r-secret' },
+    })
+    expect(deleted.status).toBe(200)
+    expect(calls[2]!.url).toBe('https://readings/delete')
+    expect(JSON.parse(calls[2]!.body)).toEqual({ id: 'r-1' })
   })
 })

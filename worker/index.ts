@@ -1,6 +1,16 @@
 import type { Env } from './types'
 
 export { CommentStore } from './comments'
+export { ReadingStore } from './readings'
+
+const READING_BODY_MAX = 64 * 1024
+
+const READING_CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Reading-Token',
+  'Access-Control-Max-Age': '86400',
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -8,6 +18,9 @@ export default {
 
     if (pathname.startsWith('/api/comments')) {
       return handleComments(request, env, pathname)
+    }
+    if (pathname === '/api/readings' || pathname.startsWith('/api/readings/')) {
+      return handleReadings(request, env, pathname)
     }
     if (pathname.startsWith('/api/')) {
       return Response.json({ error: 'not found' }, { status: 404, headers: { 'Cache-Control': 'no-store' } })
@@ -21,6 +34,180 @@ function apiJson(body: unknown, status = 200, headers?: HeadersInit): Response {
   const responseHeaders = new Headers(headers)
   responseHeaders.set('Cache-Control', 'no-store')
   return Response.json(body, { status, headers: responseHeaders })
+}
+
+function withReadingCors(response: Response): Response {
+  const headers = new Headers(response.headers)
+  headers.set('Cache-Control', 'no-store')
+  for (const [k, v] of Object.entries(READING_CORS_HEADERS)) {
+    headers.set(k, v)
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
+function readingJson(body: unknown, status = 200, extraHeaders?: HeadersInit): Response {
+  const headers = new Headers(extraHeaders)
+  for (const [k, v] of Object.entries(READING_CORS_HEADERS)) {
+    headers.set(k, v)
+  }
+  return apiJson(body, status, headers)
+}
+
+function verifyReadingAuth(request: Request, env: Env): Response | null {
+  if (!env.READING_ADMIN_TOKEN) {
+    return readingJson({ error: 'reading write disabled' }, 501)
+  }
+  const token = request.headers.get('x-reading-token') ?? ''
+  if (!timingSafeEqual(token, env.READING_ADMIN_TOKEN)) {
+    return readingJson({ error: 'forbidden' }, 403)
+  }
+  return null
+}
+
+function isReadingAuthed(request: Request, env: Env): boolean {
+  if (!env.READING_ADMIN_TOKEN) return false
+  const token = request.headers.get('x-reading-token') ?? ''
+  return Boolean(token) && timingSafeEqual(token, env.READING_ADMIN_TOKEN)
+}
+
+// 最近阅读 API：
+// - GET    /api/readings            公开列表（published）；带令牌可查 inbox/all 或按 ?url= 查重
+// - GET    /api/readings/verify     校验 Chrome 插件令牌并返回统计
+// - POST   /api/readings            新建或 upsert 阅读笔记（需 X-Reading-Token）
+// - PATCH  /api/readings/<id>       更新笔记 / 从待整理发布（需 X-Reading-Token）
+// - DELETE /api/readings/<id>       删除笔记（需 X-Reading-Token）
+async function handleReadings(request: Request, env: Env, pathname: string): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: READING_CORS_HEADERS })
+  }
+  if (!env.READINGS) {
+    return readingJson({ error: 'readings disabled' }, 501)
+  }
+
+  const rest = pathname.slice('/api/readings'.length).replace(/^\/+/, '')
+  const stub = env.READINGS.get(env.READINGS.idFromName('readings'))
+
+  // 令牌连通性测试（供 Chrome 插件设置页一键验证）
+  if (rest === 'verify') {
+    if (request.method !== 'GET') {
+      return readingJson({ error: 'method not allowed' }, 405, { Allow: 'GET, OPTIONS' })
+    }
+    const denied = verifyReadingAuth(request, env)
+    if (denied) return denied
+    return withReadingCors(await stub.fetch(new Request('https://readings/stats')))
+  }
+
+  if (!rest) {
+    if (request.method === 'GET') {
+      const reqUrl = new URL(request.url)
+      const authed = isReadingAuthed(request, env)
+      const lookupUrl = reqUrl.searchParams.get('url')
+      if (lookupUrl !== null) {
+        const params = new URLSearchParams({
+          url: lookupUrl,
+          includeInbox: authed ? '1' : '0',
+        })
+        return withReadingCors(await stub.fetch(new Request(`https://readings/lookup?${params}`)))
+      }
+
+      const status = reqUrl.searchParams.get('status') ?? 'published'
+      if (status !== 'published') {
+        const denied = verifyReadingAuth(request, env)
+        if (denied) return denied
+      }
+
+      const params = new URLSearchParams()
+      for (const key of ['status', 'tag', 'mastery', 'q', 'limit', 'offset', 'summary']) {
+        const val = reqUrl.searchParams.get(key)
+        if (val !== null) params.set(key, val)
+      }
+      if (authed) params.set('includeInboxCount', '1')
+
+      return withReadingCors(await stub.fetch(new Request(`https://readings/list?${params}`)))
+    }
+
+    if (request.method === 'POST') {
+      const denied = verifyReadingAuth(request, env)
+      if (denied) return denied
+
+      const body = await request.text()
+      if (body.length > READING_BODY_MAX) {
+        return readingJson({ error: 'payload too large' }, 413)
+      }
+      return withReadingCors(
+        await stub.fetch(
+          new Request('https://readings/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+          }),
+        ),
+      )
+    }
+
+    return readingJson({ error: 'method not allowed' }, 405, { Allow: 'GET, POST, OPTIONS' })
+  }
+
+  let decodedId: string
+  try {
+    decodedId = decodeURIComponent(rest)
+  } catch {
+    return readingJson({ error: 'invalid id' }, 400)
+  }
+  if (!decodedId || decodedId.includes('/') || decodedId.length > 64) {
+    return readingJson({ error: 'invalid id' }, 400)
+  }
+
+  if (request.method === 'PATCH') {
+    const denied = verifyReadingAuth(request, env)
+    if (denied) return denied
+
+    const rawBody = await request.text()
+    if (rawBody.length > READING_BODY_MAX) {
+      return readingJson({ error: 'payload too large' }, 413)
+    }
+    let parsed: Record<string, unknown>
+    try {
+      const val = JSON.parse(rawBody) as unknown
+      if (!val || typeof val !== 'object' || Array.isArray(val)) {
+        return readingJson({ error: 'invalid payload' }, 400)
+      }
+      parsed = val as Record<string, unknown>
+    } catch {
+      return readingJson({ error: 'invalid payload' }, 400)
+    }
+
+    return withReadingCors(
+      await stub.fetch(
+        new Request('https://readings/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...parsed, id: decodedId }),
+        }),
+      ),
+    )
+  }
+
+  if (request.method === 'DELETE') {
+    const denied = verifyReadingAuth(request, env)
+    if (denied) return denied
+
+    return withReadingCors(
+      await stub.fetch(
+        new Request('https://readings/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: decodedId }),
+        }),
+      ),
+    )
+  }
+
+  return readingJson({ error: 'method not allowed' }, 405, { Allow: 'PATCH, DELETE, OPTIONS' })
 }
 
 // 评论 API：GET /api/comments/<slug>、POST /api/comments/<slug>、DELETE /api/comments/<id>。

@@ -37,11 +37,12 @@ export default defineEventHandler(async (event) => {
     lastmod: formatLastmod(doc.updated || doc.date),
   }))
 
-  const categoryRoutes = [...new Set(
-    docs
+  const categoryRoutes = [...new Set([
+    `${BASE_URL}/categories/最近阅读`,
+    ...docs
       .filter(doc => doc?.categories)
-      .map(doc => `${BASE_URL}/categories/${doc.categories}`)
-  )]
+      .map(doc => `${BASE_URL}/categories/${doc.categories}`),
+  ])]
 
   const tagRoutes = [...new Set(
     docs

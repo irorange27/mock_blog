@@ -1,5 +1,6 @@
-// Cloudflare Workers 一体化部署：静态资产（nuxt generate 产物）+ Worker API + 评论 Durable Object。
-// 本地预览：先 pnpm generate，再 pnpm cf:dev；部署：pnpm cf:deploy（删除评论令牌靠 wrangler secret put COMMENT_ADMIN_TOKEN）。
+// Cloudflare Workers 一体化部署：静态资产（nuxt generate 产物）+ Worker API + Durable Objects（评论、最近阅读）。
+// 本地预览：先 pnpm generate，再 pnpm cf:dev；部署：pnpm cf:deploy
+// 密钥配置：wrangler secret put COMMENT_ADMIN_TOKEN / wrangler secret put READING_ADMIN_TOKEN
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "niina-blog",
@@ -18,6 +19,10 @@
       {
         "name": "COMMENTS",
         "class_name": "CommentStore"
+      },
+      {
+        "name": "READINGS",
+        "class_name": "ReadingStore"
       }
     ]
   },
@@ -25,6 +30,10 @@
     {
       "tag": "v1",
       "new_sqlite_classes": ["CommentStore"]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["ReadingStore"]
     }
   ],
   "send_email": [

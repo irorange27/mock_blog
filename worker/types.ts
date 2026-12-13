@@ -40,8 +40,12 @@ export type DurableObjectContext = DurableObjectState
 export interface Env {
   ASSETS: AssetFetcher
   COMMENTS: DurableObjectNamespace
+  /** 最近阅读 Durable Object（SQLite 存储阅读记录与费曼笔记） */
+  READINGS?: DurableObjectNamespace
   /** 博主删除评论的令牌；未配置时删除接口整体关闭（501） */
   COMMENT_ADMIN_TOKEN?: string
+  /** 博主读写「最近阅读」的令牌（供 Chrome 插件与 ?admin=1 管理页使用）；未配置时写入接口关闭（501） */
+  READING_ADMIN_TOKEN?: string
   /**
    * 发信 binding（Cloudflare Email Routing → 转发到博主 QQ 邮箱）。
    * 未配置时评论照常发表，只是不通知——通知失败不影响评论。
