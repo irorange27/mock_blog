@@ -1,7 +1,7 @@
 ---
 title: 'GPT-6.3-Astra 扒谱能力的简单评测'
 date: 2026-12-13 08:47:12
-updated: 2026-12-13 09:40:17
+updated: 2026-12-13 10:03:42
 path: '/posts/GPT-6.3-Astra 扒谱能力的简单评测'
 categories: '音乐'
 tags:
@@ -28,6 +28,20 @@ draft: False
 5. [last-exit - naan](https://www.youtube.com/watch?v=gFPeVYg6yA0)
 6. [脉 - 宵夜 Mpa](https://www.bilibili.com/video/BV1ebt1zMEsh/)
 7. [平热の街 - ハイスイノナサ](https://www.youtube.com/watch?v=qqDvOViBXN0)
+
+像 Modul 48 这种声部干净的极简律动，虽然节奏复杂，让人抓摸不同，但 GPT 几乎能一音不差地扣出来。
+
+但到了 Prelude For All Seekers 那种高失真电吉他和高失真的钢琴，低频轰鸣搅在一起的段落，GPT 就开始脑补泛音了。
+
+对于 Time's Up 里面有合成器轰鸣结尾，但prompt 中没直接指出的合成器 padding，模型只是大概给出音高，时长不准。
+
+last exit 这种后摇滚，使用了钟琴、小号等等 prompt 中没有提示的乐器（没做对比实验，太麻烦人了呜呜呜）识别效果不好，几乎整首歌都垮掉了。
+
+脉，DTMer 创作出来的数学摇滚乐，节奏复杂，乐器繁多，因为没有明确指出单一乐器可能有多把同时演奏，模型会把多个音轨的音符并入到一轨中。几乎不能演奏。
+
+平热の街 在副歌 1 的时候，钢琴和吉他是同一个和弦，但是因为有了钢琴 riff loop，模型就没有再写钢琴在此时需要按和弦。按照人的经验来说，这里的处理是有问题的。但肯能模型缺乏，这里的钢琴使用了 loop，钢琴手在演奏其他部分这样的先验知识，导致了扒谱的遗漏。
+
+碎星如钻中电吉他是旋律主体，在乐曲中不断改变了效果器，比如过载，混响，Fuzz。对于 Reverse （混响）明显产生出来的泛音，GPT 会为了逼近效果而直接写出来。
 
 ### 结论
 
