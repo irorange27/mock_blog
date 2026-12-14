@@ -41,7 +41,7 @@ const root = JSON.parse(readFileSync(nuxtTsconfig, 'utf8'))
 // 生成的这份必须留在 .nuxt/ 同层：include 与 compilerOptions.paths 都相对
 // tsconfig 所在目录，换个目录会让里面的 ../app 全部指错。
 mkdirSync(NUXT_DIR, { recursive: true })
-writeFileSync(OUT_FILE, `${JSON.stringify({ ...root, include: ['./nuxt.d.ts'] }, null, 2)}\n`)
+writeFileSync(OUT_FILE, `${JSON.stringify({ ...root, include: ['./nuxt.d.ts', '../app/types/**/*.d.ts'] }, null, 2)}\n`)
 
 const tsc = path.join('node_modules', '.bin', 'tsc')
 const result = spawnSync(tsc, ['--noEmit', '-p', OUT_FILE], { encoding: 'utf8', stdio: 'pipe' })
