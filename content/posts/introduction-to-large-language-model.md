@@ -5,7 +5,7 @@ categories: '技术'
 tags:
   - Transformer
   - LLMs
-description: ''
+description: '大语言模型（LLM）核心原理入门笔记：从预训练数据飞轮、Token 采样（Temperature / Top-K / Top-P）、Transformer Block、混合稀疏注意力与 KV Cache，到 Muon 优化器与 MTP 多 Token 预测。'
 draft: False
 ---
 

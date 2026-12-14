@@ -89,15 +89,31 @@ const adjacent = computed(() => {
   }
 })
 
-useSeoMeta({
-  title: () => data.value?.title ? `${data.value.title} | Niina's Blog` : "Niina's Blog",
+import { buildArticleJsonLd, SITE_NAME } from '~/utils/seo'
+
+usePageSeo({
+  title: () => data.value?.title ? `${data.value.title} | ${SITE_NAME}` : SITE_NAME,
+  ogTitle: () => data.value?.title || SITE_NAME,
   description: () => data.value?.description || data.value?.title || '',
-  ogTitle: () => data.value?.title,
-  ogDescription: () => data.value?.description || data.value?.title || '',
+  path: () => data.value?.path || decodedPath,
   ogType: 'article',
-  articlePublishedTime: () => data.value?.date,
-  articleModifiedTime: () => data.value?.updated || data.value?.date,
-  articleTag: () => data.value?.tags || [],
+  article: {
+    publishedTime: () => data.value?.date,
+    modifiedTime: () => data.value?.updated || data.value?.date,
+    section: () => data.value?.categories || '默认',
+    tags: () => data.value?.tags || [],
+  },
+  jsonLd: () => data.value?.title
+    ? buildArticleJsonLd({
+        title: data.value.title,
+        description: data.value.description,
+        path: data.value.path || decodedPath,
+        datePublished: data.value.date,
+        dateModified: data.value.updated || data.value.date,
+        category: data.value.categories,
+        tags: data.value.tags,
+      })
+    : null,
 })
 </script>
 

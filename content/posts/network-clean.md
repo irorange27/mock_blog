@@ -6,7 +6,7 @@ tags:
   - VPN
   - 网络
   - AI
-description: '一个干净的网络，让人省心的使用服务。'
+description: '实操整理干净网络与代理分流配置要点：DNS 与 WebRTC 泄漏检测工具（ip.sb / browserleaks）、datadoghq 等易漏分流域名排查，以及 Google 转区与 Claude 注册使用案例。'
 draft: false
 ---
 

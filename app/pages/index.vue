@@ -1,7 +1,11 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: "niina's blog",
-  description: "niina's blog homepage。",
+import { buildWebsiteJsonLd, SITE_DESCRIPTION, SITE_NAME } from '~/utils/seo'
+
+usePageSeo({
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  path: '/',
+  jsonLd: buildWebsiteJsonLd(),
 })
 
 const route = useRoute()

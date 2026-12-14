@@ -8,11 +8,12 @@ const categoryName = computed(() => String(route.params.category ?? ''))
 const isReadingCategory = computed(() => categoryName.value === READING_CATEGORY_NAME)
 const filteredPosts = getPostsByCategory(() => categoryName.value)
 
-useSeoMeta({
+usePageSeo({
   title: () => `${categoryName.value} | Niina's Blog`,
   description: () => isReadingCategory.value
-    ? '日常阅读网页文章与费曼式复盘笔记。'
-    : `分类「${categoryName.value}」下的所有文章。`,
+    ? 'Niina 的日常阅读网页文章与费曼式复盘笔记。'
+    : `Niina's Blog 分类「${categoryName.value}」下的所有文章。`,
+  path: () => `/categories/${categoryName.value}`,
 })
 </script>
 

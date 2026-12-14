@@ -1,5 +1,5 @@
 ---
-title: 古法时代：数据结构之美，jieba
+title: 古法时代，数据结构之美：jieba 中文分词源码与数据结构解析
 date: 2026-12-03 08:48:29
 updated: 2026-12-03 10:30:00
 path: /posts/the-beauty-of-gold-era

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: '全部文章 | Niina\'s Blog',
-  description: '全部文章列表。',
+usePageSeo({
+  title: "全部文章 | Niina's Blog",
+  description: 'Niina 的全部博客文章列表，按更新时间倒序排列。',
+  path: '/posts',
 })
 
 const { posts } = useBlogData()

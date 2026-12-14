@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /drafts
 
 Sitemap: https://blog.niina.pro/sitemap.xml

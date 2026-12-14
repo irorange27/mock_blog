@@ -1,7 +1,8 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: '归档 | Niina\'s Blog',
-  description: '所有文章按时间归档。',
+usePageSeo({
+  title: "归档 | Niina's Blog",
+  description: 'Niina 的博客文章时间线归档，按年份与更新时间整理。',
+  path: '/archives',
 })
 
 import type { Post } from '~/types/post'

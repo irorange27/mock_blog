@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { READING_CATEGORY_NAME } from '~/utils/reading'
 
-useSeoMeta({
-  title: '分类与标签 | Niina\'s Blog',
-  description: '所有文章分类、最近阅读笔记和标签。',
+usePageSeo({
+  title: "分类与标签 | Niina's Blog",
+  description: '按分类和标签浏览 Niina 的博客文章与最近阅读笔记。',
+  path: '/categories',
 })
 
 const { categories, tags } = useBlogData()

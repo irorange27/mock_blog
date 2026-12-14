@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { FriendLink } from '~/types/post'
 
-useSeoMeta({
-  title: '友链 | Niina\'s Blog',
-  description: '友情链接列表。',
+usePageSeo({
+  title: "友链 | Niina's Blog",
+  description: "Niina's Blog 的友情链接列表。",
+  path: '/links',
 })
 
 // v2 的 queryContent('/links') 是前缀匹配，links/ 下两个文件的 links 数组会合并展示；

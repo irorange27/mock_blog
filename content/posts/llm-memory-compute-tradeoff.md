@@ -8,7 +8,7 @@ tags:
     - MLA
     - DeepSeek
     - 长上下文
-description: 'ds4.1f 上线了。它的架构 novel 在哪，便宜和快又是从哪省出来的。'
+description: '从 MHA、MQA、GQA 到 MLA、Sparse 与 Linear Attention，系统拆解大语言模型推理在 Prefill 与 Decode 阶段的显存、带宽与计算权衡（KV Cache 与架构硬件协同设计）。'
 draft: false
 ---
 

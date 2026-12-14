@@ -10,7 +10,7 @@ tags:
   - 费马大定理
   - LLM
   - Claude
-description: '如果强有效 ABC 猜想被证明。'
+description: '梳理 ABC 猜想的两种等价表述，展示如何用强有效 ABC 猜想一页纸初等推导 n≥6 的费马大定理，并从算术基本定理视角理解加法与素因数分解的深层冲突。'
 draft: false
 ---
 最近 [Levent Alpöge](https://alpo.ge/)（[X 原帖](https://x.com/__alpoge__/status/2130080183470411888) / [HN 讨论](https://news.ycombinator.com/item?id=50802204)）又爆出了一大串数论相关的证明。其中有 ABC 猜想，我看了一下，发现描述得很初等，和费马大定理一样，看起来有些“人畜无害”。我决定向 AI 学习一下到底怎么回事。

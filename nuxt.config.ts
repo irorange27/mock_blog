@@ -189,6 +189,7 @@ export default defineNuxtConfig({
       viewport: 'width=device-width, initial-scale=1',
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        { rel: 'alternate', type: 'application/rss+xml', title: "Niina's Blog RSS", href: 'https://blog.niina.pro/rss.xml' },
         // 主拉丁正文字体提前并行拉取，不必等 entry.css 解析完才发现
         { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/CrimsonText-latin-400-normal.woff2', crossorigin: 'anonymous' },
         { rel: 'preconnect', href: 'https://fonts.loli.net' },

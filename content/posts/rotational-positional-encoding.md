@@ -1,12 +1,12 @@
 ---
-title: RoPE
+title: RoPE 旋转位置编码原理笔记：从绝对/相对编码到 Partial RoPE
 date: 2026-06-17 18:31:40
 categories: '技术'
 tags:
   - LLMs
   - Transformer
   - RoPE
-description: ''
+description: '简明梳理 RoPE（旋转位置编码）相比绝对与相对位置编码的数学优势：用二维矩阵旋转实现 O(1) 空间复杂度与多频位置衰减，以及与 Linear Attention 结合的 Partial RoPE 思路。'
 draft: false
 ---
 

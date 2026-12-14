@@ -4,7 +4,7 @@ date: 2025-04-17 18:00:00
 categories: 技术杂谈
 tags:
     - 开源
-description: 浅谈我对开源项目的认知。
+description: '写给开发者的开源项目起步指南：常见开源协议（MIT / Apache 2.0 / GPL / AGPL）选择、Git Hook 与 Issue/PR 模板、CI/CD 自动化，以及开源项目的推广宣传方法。'
 ---
 接触开源零零散散也快有三年了，虽然听上去时间很长，但是我实际参与的开源项目寥寥无几，只是描述我的见闻而已。
 

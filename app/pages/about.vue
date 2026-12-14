@@ -1,7 +1,12 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: '关于我 | Niina\'s Blog',
-  description: 'Niina 的个人博客，关于技术、生活和思考。',
+import { buildProfilePageJsonLd, SITE_DESCRIPTION } from '~/utils/seo'
+
+usePageSeo({
+  title: "关于我 | Niina's Blog",
+  description: SITE_DESCRIPTION,
+  path: '/about',
+  ogType: 'profile',
+  jsonLd: buildProfilePageJsonLd(),
 })
 
 const { data: page } = await useAsyncData('about-page', () =>

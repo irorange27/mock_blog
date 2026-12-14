@@ -4,9 +4,12 @@ const { getPostsByTag } = useBlogData()
 
 const taggedPosts = getPostsByTag(() => route.params.tag as string)
 
-useSeoMeta({
-  title: () => `${route.params.tag} | Niina's Blog`,
-  description: () => `标签「${route.params.tag}」下的所有文章。`,
+const tagName = computed(() => String(route.params.tag ?? ''))
+
+usePageSeo({
+  title: () => `${tagName.value} | Niina's Blog`,
+  description: () => `Niina's Blog 标签「${tagName.value}」下的所有文章。`,
+  path: () => `/tags/${tagName.value}`,
 })
 </script>
 

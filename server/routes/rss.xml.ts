@@ -3,6 +3,24 @@ import RSS from 'rss'
 
 const BASE_URL = 'https://blog.niina.pro'
 
+function buildAbsoluteUrl(rawPath: string): string {
+  const trimmed = rawPath.split(/[?#]/)[0]?.trim() ?? ''
+  if (!trimmed || trimmed === '/') return `${BASE_URL}/`
+  const normalized = trimmed.replace(/^\/+/, '').replace(/\/+$/, '')
+  if (!normalized) return `${BASE_URL}/`
+  const encoded = normalized
+    .split('/')
+    .map((segment) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(segment))
+      } catch {
+        return encodeURIComponent(segment)
+      }
+    })
+    .join('/')
+  return `${BASE_URL}/${encoded}`
+}
+
 const VOID_ELEMENTS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img',
   'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
@@ -53,8 +71,10 @@ function bodyToHtml(body: unknown): string {
 export default defineEventHandler(async (event) => {
   const feed = new RSS({
     title: "Niina's Blog",
+    description: 'Niina（irorange27）的个人博客，记录大语言模型、强化学习、软件工程、音乐与随笔思考。',
     site_url: BASE_URL,
     feed_url: `${BASE_URL}/rss.xml`,
+    language: 'zh-CN',
   })
 
   const docs = await queryCollection(event, 'posts')
@@ -79,7 +99,7 @@ export default defineEventHandler(async (event) => {
     const effectiveDate = doc.updated || doc.date
     feed.item({
       title: doc.title ?? '-',
-      url: `${BASE_URL}${doc.path}`,
+      url: buildAbsoluteUrl(doc.path),
       date: effectiveDate,
       description: doc.description,
       custom_elements: [
@@ -89,6 +109,6 @@ export default defineEventHandler(async (event) => {
   }
 
   const feedString = feed.xml({ indent: true })
-  event.node.res.setHeader('Content-Type', 'application/xml')
+  event.node.res.setHeader('Content-Type', 'application/xml; charset=utf-8')
   event.node.res.end(feedString)
 })

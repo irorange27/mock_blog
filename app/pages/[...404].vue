@@ -1,6 +1,7 @@
 <script setup lang="ts">
 useSeoMeta({
-  title: '404 | Niina\'s Blog',
+  title: "404 | Niina's Blog",
+  robots: 'noindex, nofollow',
 })
 
 definePageMeta({

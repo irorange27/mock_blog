@@ -1,7 +1,8 @@
 <script setup lang="ts">
-useSeoMeta({
-  title: '动态 | Niina\'s Blog',
-  description: '碎碎念与短记录，按时间排列。',
+usePageSeo({
+  title: "动态 | Niina's Blog",
+  description: 'Niina 的碎碎念与日常短记录，按时间排列。',
+  path: '/moments',
 })
 </script>
 
