@@ -383,9 +383,12 @@ function onExportAllJson() {
 </script>
 
 <template>
-  <section class="reading-log space-y-6" aria-labelledby="reading-log-heading">
-    <!-- 仅在存在数学公式时按需挂载 KaTeX 样式表 -->
+  <section class="reading-log space-y-6" data-math-copy-scope aria-labelledby="reading-log-heading">
+    <!-- 仅在存在数学公式时按需挂载 KaTeX 样式表与点击复制能力 -->
     <LazyKatexStyles v-if="hasAnyMath" />
+    <ClientOnly>
+      <LazyMathCopy v-if="hasAnyMath" />
+    </ClientOnly>
 
     <!-- 页头：理念 + 近期阅读速览（3 秒看懂最近在读什么、读了多少） -->
     <header class="pb-5 border-b border-[var(--line-color)] space-y-3">

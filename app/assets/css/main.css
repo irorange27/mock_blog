@@ -493,10 +493,33 @@ html:not(.dark-mode) .code-btn:hover {
   min-width: 100%;
 }
 
+/* 点击复制 LaTeX 源码的轻量交互反馈（与 MathCopy.vue 配对） */
+:is(.prose, [data-math-copy-scope]) .katex-display,
+:is(.prose, [data-math-copy-scope]) .katex:not(.katex-display > .katex) {
+  cursor: pointer;
+  border-radius: 0.35rem;
+  transition: background-color 0.15s ease;
+}
+
+:is(.prose, [data-math-copy-scope]) .katex-display:hover,
+:is(.prose, [data-math-copy-scope]) .katex:not(.katex-display > .katex):hover {
+  background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+}
+
+:is(.prose, [data-math-copy-scope]) .katex-display[data-math-copied='true'],
+:is(.prose, [data-math-copy-scope]) .katex[data-math-copied='true'] {
+  background-color: color-mix(in oklab, var(--primary) 16%, transparent);
+}
+
 /* 打印没有滚动条，滚动容器会把放不下的部分直接裁掉 */
 @media print {
   .prose .katex-display {
     overflow: visible;
+  }
+
+  :is(.prose, [data-math-copy-scope]) .katex-display,
+  :is(.prose, [data-math-copy-scope]) .katex {
+    background-color: transparent;
   }
 }
 

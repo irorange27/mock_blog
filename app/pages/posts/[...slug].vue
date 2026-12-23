@@ -149,6 +149,9 @@ usePageSeo({
     <TableOfContents v-if="data?.body?.toc?.links?.length" :toc="data.body.toc.links" />
 
     <LazyKatexStyles v-if="hasMath" />
+    <ClientOnly>
+      <LazyMathCopy v-if="hasMath" />
+    </ClientOnly>
 
     <div class="prose max-w-4xl">
       <ContentRenderer v-if="data" :value="data" />
